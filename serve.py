@@ -1,0 +1,106 @@
+"""
+KLOT WEB_SERVER - static site generator and web server.
+
+    python WEB_SERVER/serve.py            build, then serve on port 8080
+    python WEB_SERVER/serve.py --port 80  another port
+    python WEB_SERVER/serve.py --build    build the HTML files only
+
+Every page is written as a plain .html file next to this script, so the folder
+can be opened straight from disk or served by any web server. While the
+server runs, it rebuilds the pages on a timer (default 5 minutes) so the
+open pages stay current.
+"""
+
+import argparse
+import http.server
+import os
+import socketserver
+import sys
+import threading
+import time
+import traceback
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import build_pages as B  # noqa: E402
+
+PAGES = {
+    "index.html": lambda: B.index(),
+    "iembot.html": lambda: B.iembot(),
+    "iem_alerts.html": lambda: B.iem_alerts(),
+    "nws_alerts.html": lambda: B.nws_alerts(),
+    "status.html": lambda: B.status(),
+}
+
+
+def build(verbose=True):
+    written = []
+    for name, fn in PAGES.items():
+        try:
+            html = fn()
+            (HERE / name).write_text(html, encoding="utf-8")
+            written.append((name, len(html), None))
+        except Exception as exc:
+            traceback.print_exc()
+            written.append((name, 0, str(exc)))
+    if verbose:
+        for name, size, err in written:
+            if err:
+                print(f"  FAILED {name}: {err}")
+            else:
+                print(f"  wrote  {name}  ({size / 1024:.1f} KB)")
+    return written
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(HERE), **kwargs)
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def log_message(self, fmt, *args):
+        print(f"  {self.address_string()} - {fmt % args}")
+
+
+def rebuild_loop(minutes):
+    while True:
+        time.sleep(max(60, minutes * 60))
+        print(f"[{time.strftime('%H:%M:%S')}] rebuilding pages")
+        build(verbose=False)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8080)
+    ap.add_argument("--build", action="store_true")
+    ap.add_argument("--rebuild-minutes", type=int, default=5)
+    ap.add_argument("--no-rebuild", action="store_true")
+    args = ap.parse_args()
+
+    print("KLOT WEB_SERVER - building pages")
+    build()
+    if args.build:
+        return
+
+    if not args.no_rebuild:
+        threading.Thread(target=rebuild_loop, args=(args.rebuild_minutes,),
+                         daemon=True).start()
+
+    os.chdir(HERE)
+    socketserver.TCPServer.allow_reuse_address = True
+    with socketserver.ThreadingTCPServer(("127.0.0.1", args.port), Handler) as httpd:
+        print(f"\nServing {HERE}")
+        print(f"  http://127.0.0.1:{args.port}/")
+        print("  Ctrl+C to stop\n")
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            print("\nstopped")
+
+
+if __name__ == "__main__":
+    main()
