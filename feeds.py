@@ -185,8 +185,53 @@ def product_text(product_id):
                   lambda: _get(IEM_TEXT + product_id, "text/plain"))
 
 
-def sbw_geojson():
-    return cached("sbw", 120, lambda: json.loads(_get(IEM_SBW)))
+SBW_TS = "https://mesonet.agron.iastate.edu/geojson/sbw.geojson?ts="
+IEM_WATCHES = "https://mesonet.agron.iastate.edu/json/spcwatch.py"
+
+
+def sbw_geojson(ts=None, wfo="LOT"):
+    """Storm based warning polygons as of `ts` (ISO, default now), for one WFO.
+
+    The service returns every office's polygons at that moment; this keeps the
+    requested office (and KLOT, which IEM uses interchangeably).
+    """
+    def build():
+        stamp = ts or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        url = SBW_TS + urllib.parse.quote(stamp)
+        data = json.loads(_get(url))
+        feats = data.get("features") or []
+        if wfo:
+            want = {wfo.upper(), "K" + wfo.upper(), wfo.upper().lstrip("K")}
+            feats = [f for f in feats
+                     if ((f.get("properties") or {}).get("wfo") or "").upper() in want]
+        return feats
+    return cached(f"sbw:{wfo}:{ts or 'now'}", 120, build)
+
+
+def watches_geojson():
+    """SPC watch outlines (tornado / severe thunderstorm watches)."""
+    def build():
+        data = json.loads(_get(IEM_WATCHES))
+        feats = data.get("features") or []
+        out = []
+        for f in feats:
+            props = f.get("properties") or {}
+            num = props.get("num") or props.get("watch") or ""
+            typ = (props.get("type") or props.get("phenomena") or "").upper()
+            if "TOR" in typ or typ in ("TO", "TOR"):
+                name = "Tornado Watch"
+            elif "SVR" in typ or "SEV" in typ or typ in ("SV", "SVR"):
+                name = "Severe Thunderstorm Watch"
+            else:
+                name = props.get("name") or "Watch"
+            p = dict(props)
+            p["ps"] = name
+            p["eventid"] = num
+            p["href"] = f"https://mesonet.agron.iastate.edu/vtec/#{num}"
+            out.append({"type": "Feature", "properties": p,
+                        "geometry": f.get("geometry")})
+        return out
+    return cached("watches", 300, build)
 
 
 # ── NWS WWA (Watches, Warnings & Advisories) ─────────────────────────────
