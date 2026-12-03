@@ -1,14 +1,15 @@
 """
 KLOT WEB_SERVER - static site generator and web server.
 
-    python WEB_SERVER/serve.py            build, then serve on port 8080
-    python WEB_SERVER/serve.py --port 80  another port
-    python WEB_SERVER/serve.py --build    build the HTML files only
+    python WEB_SERVER/serve.py             build, then serve on port 8080
+    python WEB_SERVER/serve.py --port 80   another port
+    python WEB_SERVER/serve.py --build     build the HTML files only
 
 Every page is written as a plain .html file next to this script, so the folder
-can be opened straight from disk or served by any web server. While the
-server runs, it rebuilds the pages on a timer (default 5 minutes) so the
-open pages stay current.
+can be opened straight from disk or served by any web server. While the server
+runs it rebuilds the pages on a timer (default 5 minutes) so open pages stay
+current. The VTEC browser and the product pages are rendered on request, so
+their links (?year=, ?phenomena=, ?id=) work while the server runs.
 """
 
 import argparse
@@ -19,18 +20,21 @@ import sys
 import threading
 import time
 import traceback
+import urllib.parse
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import build_pages as B  # noqa: E402
+import vtec_browser as V  # noqa: E402
 
 PAGES = {
     "index.html": lambda: B.index(),
     "iembot.html": lambda: B.iembot(),
     "iem_alerts.html": lambda: B.iem_alerts(),
     "nws_alerts.html": lambda: B.nws_alerts(),
+    "vtec.html": lambda: V.vtec(),
     "status.html": lambda: B.status(),
 }
 
@@ -54,9 +58,40 @@ def build(verbose=True):
     return written
 
 
+def render_dynamic(path, query):
+    """Render vtec.html / product.html with their query string."""
+    q = {k: v[0] for k, v in urllib.parse.parse_qs(query).items()}
+    if path == "/vtec.html":
+        return V.vtec(q.get("year"), q.get("phenomena", ""),
+                      q.get("significance", ""), q.get("eventid", ""),
+                      q.get("ts", ""))
+    if path == "/product.html":
+        return B.product(q.get("id", ""))
+    return None
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(HERE), **kwargs)
+
+    def do_GET(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path in ("/vtec.html", "/product.html") and parsed.query:
+            try:
+                html = render_dynamic(parsed.path, parsed.query)
+            except Exception:
+                traceback.print_exc()
+                html = None
+            if html is not None:
+                data = html.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(data)
+                return
+        super().do_GET()
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")

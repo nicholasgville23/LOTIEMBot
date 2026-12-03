@@ -81,7 +81,7 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding:12px 16px;color:
   <div class="clock"><span id="utc">--:--:-- UTC</span><br>
     <span id="cst">--:-- CST</span></div>
 </header>
-<nav><a href="index.html">Home</a><a href="iembot.html">IEMBot Monitor</a><a href="iem_alerts.html">IEM Alerts &amp; Tests</a><a href="nws_alerts.html" class="on">NWS Alerts &amp; Tests</a><a href="vtec.html">VTEC Browser</a><a href="status.html">Feed Status</a></nav>
+<nav><a href="index.html">Home</a><a href="vtec.html">VTEC Browser</a><a href="iembot.html">IEMBot Monitor</a><a href="iem_alerts.html">IEM Alerts &amp; Tests</a><a href="nws_alerts.html" class="on">NWS Alerts &amp; Tests</a><a href="status.html">Feed Status</a></nav>
 <main>
 
 <h1>NWS Alerts &amp; Tests &mdash; weather.gov / LOT</h1>
@@ -90,13 +90,13 @@ server for the Chicago/Romeoville office, plus the Watches, Warnings and
 Advisories summary used by forecast.weather.gov/wwamap.</p>
 <form class="filters" method="get" action="nws_alerts.html"><label>Product <select name="pil" onchange="this.form.submit()"><option value="AFD" selected>AFD - Area Forecast Discussion</option><option value="SPS">SPS - Special Weather Statement</option><option value="NPW">NPW - Non-Precipitation Warnings / Advisories</option><option value="CLI">CLI - Climate Report</option><option value="RWR">RWR - Regional Weather Roundup</option><option value="HWO">HWO - Hazardous Weather Outlook</option><option value="ZFP">ZFP - Zone Forecast Product</option><option value="TID">TID - Tide Report</option><option value="MWS">MWS - Marine Weather Statement</option><option value="SMW">SMW - Special Marine Warning</option><option value="SCY">SCY - Small Craft Advisory</option><option value="GLF">GLF - Great Lakes Forecast</option><option value="ESF">ESF - Hydrologic Outlook</option><option value="HYD">HYD - Hydrologic Forecast</option><option value="LST">LST - Local Storm Report</option><option value="PNS">PNS - Public Information Statement</option><option value="LSR">LSR - Local Storm Report (LSR)</option><option value="NSH">NSH - Nearshore Marine Forecast</option></select></label><label>Version <select name="version" onchange="this.form.submit()"><option value="1" selected>version 1</option><option value="2">version 2</option><option value="3">version 3</option><option value="4">version 4</option><option value="5">version 5</option><option value="6">version 6</option><option value="7">version 7</option><option value="8">version 8</option><option value="9">version 9</option><option value="10">version 10</option><option value="11">version 11</option><option value="12">version 12</option><option value="13">version 13</option><option value="14">version 14</option><option value="15">version 15</option><option value="16">version 16</option><option value="17">version 17</option><option value="18">version 18</option><option value="19">version 19</option><option value="20">version 20</option><option value="21">version 21</option><option value="22">version 22</option><option value="23">version 23</option><option value="24">version 24</option><option value="25">version 25</option><option value="26">version 26</option><option value="27">version 27</option><option value="28">version 28</option><option value="29">version 29</option><option value="30">version 30</option><option value="31">version 31</option><option value="32">version 32</option><option value="33">version 33</option><option value="34">version 34</option><option value="35">version 35</option><option value="36">version 36</option><option value="37">version 37</option><option value="38">version 38</option><option value="39">version 39</option><option value="40">version 40</option><option value="41">version 41</option><option value="42">version 42</option><option value="43">version 43</option><option value="44">version 44</option><option value="45">version 45</option></select></label><button type="submit" class="ghost">Load</button><a class="btn" href="https://forecast.weather.gov/product.php?site=LOT&issuedby=LOT&product=AFD&format=TXT&version=1" target="_blank" rel="noopener" style="margin-left:auto;padding:7px 12px;background:#1b3a55;border-radius:3px;color:#fff">Open on weather.gov</a></form>
 
-<section class="panel"><h2>AFD - Area Forecast Discussion</h2><div class="sub" style="padding:8px 12px 0">KLOT / LOT - version 1 of 45</div><pre class="product">125
-FXUS63 KLOT 022009
+<section class="panel"><h2>AFD - Area Forecast Discussion</h2><div class="sub" style="padding:8px 12px 0">KLOT / LOT - version 1 of 45</div><pre class="product">943
+FXUS63 KLOT 022333
 AFDLOT
 
 Area Forecast Discussion
 National Weather Service Chicago/Romeoville, IL
-209 PM CST Wed Dec 2 2026
+533 PM CST Wed Dec 2 2026
 
 .KEY MESSAGES...
 
@@ -175,34 +175,49 @@ Kluber
 
 &amp;&amp;
 
-.AVIATION /18Z TAFS THROUGH 00Z FRIDAY/...
-Issued at 1136 AM CST Wed Dec 2 2026
+.AVIATION /00Z TAFS THROUGH 06Z FRIDAY/...
+Issued at 533 PM CST Wed Dec 2 2026
 
-South to southwesterly winds around 10 kts will prevail today.
-Additional moisture will push northward across the region late
-tonight and into Thursday. Continue to suspect that guidance
-showing widespread LIFR/VLIFR vsbys remains too aggressive given
-the increased low-level wind field tonight, but some vsby
-reductions appear likely as the higher moisture airmass arrives.
-Eventually, an area of low stratus is expected to either blossom
-overhead or push northeastward across the area through Thursday
-morning. It remains unclear whether IFR cigs will develop at the
-Chicago-area terminals, and given recent poor model performance,
-have lowered cigs to low-MVFR for now instead of biting on the
-most pessimistic guidance. Higher chances for IFR exist at RFD
-and have introduced prevailing and TEMPO groups to cover this
-threat.
+Main aviation forecast concerns are for the development of
+MVFR/IFR stratus and light fog late tonight into Thursday.
+Lowest conditions are expected to be west/northwest of Chicago,
+toward KRFD.
 
-While southwesterly winds around 10 kts will prevail on
-Thursday, the increased low-level moisture may result in a 5-7
-SM BR/HZ lingering through the morning and possibly into the
-afternoon. Some of the most aggressive guidance even suggests
-spotty drizzle can`t be ruled out, although this potential is
-too low to introduce into the TAFs at this time. By later in
-the afternoon, winds will turn out of the southeast ahead of the
-next approaching area of low pressure.
+Light southerly winds less than 10 kts are expected this
+evening, eventually becoming southwest around 10 kt toward
+morning. This southerly flow on the larger scale will result in
+increasing moisture spreading into the region late tonight into
+Thursday. Latest model guidance has continued to back off on the
+widespread LIFR/VLIFR visibilities tonight into early Thursday,
+which makes sense given the increasing low-level wind field
+tonight. Some visibility reductions do appear likely as the
+higher moisture airmass arrives, especially west/northwest of
+the Chicago area (KDPA and KRFD terminals), though these are
+expected to be more in the MVFR/high-IFR range. Eventually, an
+area of low stratus is expected to develop overhead, or spread
+northeast into the area through Thursday morning. It continues
+to be unclear whether IFR cigs will develop at the Chicago-area
+terminals, and given relatively poor model performance in
+recent low-stratus events have held ceilings at low-MVFR for
+now. Higher chances for IFR exist at RFD and have maintained
+prevailing and TEMPO groups to cover this threat. Much of the
+available guidance suggests ceilings in the mid-high MVFR range
+may persist through the afternoon and evening (only the GFS
+depicts improvement to VFR by Thursday evening).
 
-Carlaw
+Some high-end MVFR visibilities may persist Thursday morning or
+even into the afternoon (especially across NW IL), despite
+southwest winds around 10 kts. Some of the most heavy-handed
+guidance depicts a deep enough stratus layer to produce some
+spotty drizzle, though this potential remains too low to
+introduce into the TAFs at this time. If this were to occur, it
+may be focused along the IL/WI state line (KRFD area) where a
+weak surface wind convergence is depicted. It does appear that
+surface winds will shift southeast later in the afternoon and
+evening Thursday, ahead of an area of low pressure developing
+across the Central Plains.
+
+Ratzer
 
 &amp;&amp;
 

@@ -5,10 +5,10 @@ import datetime as _dt
 
 NAV = [
     ("index.html", "Home"),
+    ("vtec.html", "VTEC Browser"),
     ("iembot.html", "IEMBot Monitor"),
     ("iem_alerts.html", "IEM Alerts &amp; Tests"),
     ("nws_alerts.html", "NWS Alerts &amp; Tests"),
-    ("vtec.html", "VTEC Browser"),
     ("status.html", "Feed Status"),
 ]
 
