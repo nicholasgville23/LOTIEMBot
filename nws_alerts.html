@@ -81,141 +81,156 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding:12px 16px;color:
   <div class="clock"><span id="utc">--:--:-- UTC</span><br>
     <span id="cst">--:-- CST</span></div>
 </header>
-<nav><a href="index.html">Home</a><a href="vtec.html">VTEC Browser</a><a href="iembot.html">IEMBot Monitor</a><a href="iem_alerts.html">IEM Alerts &amp; Tests</a><a href="nws_alerts.html" class="on">NWS Alerts &amp; Tests</a><a href="status.html">Feed Status</a></nav>
+<nav><a href="desk.html">Web Desk</a><a href="index.html">Home</a><a href="vtec.html">VTEC Browser</a><a href="iembot.html">IEMBot Monitor</a><a href="iem_alerts.html">IEM Alerts &amp; Tests</a><a href="nws_alerts.html" class="on">NWS Alerts &amp; Tests</a><a href="status.html">Feed Status</a></nav>
 <main>
 
 <h1>NWS Alerts &amp; Tests &mdash; weather.gov / LOT</h1>
 <p class="sub">Products straight from the National Weather Service product
 server for the Chicago/Romeoville office, plus the Watches, Warnings and
 Advisories summary used by forecast.weather.gov/wwamap.</p>
-<form class="filters" method="get" action="nws_alerts.html"><label>Product <select name="pil" onchange="this.form.submit()"><option value="AFD" selected>AFD - Area Forecast Discussion</option><option value="SPS">SPS - Special Weather Statement</option><option value="NPW">NPW - Non-Precipitation Warnings / Advisories</option><option value="CLI">CLI - Climate Report</option><option value="RWR">RWR - Regional Weather Roundup</option><option value="HWO">HWO - Hazardous Weather Outlook</option><option value="ZFP">ZFP - Zone Forecast Product</option><option value="TID">TID - Tide Report</option><option value="MWS">MWS - Marine Weather Statement</option><option value="SMW">SMW - Special Marine Warning</option><option value="SCY">SCY - Small Craft Advisory</option><option value="GLF">GLF - Great Lakes Forecast</option><option value="ESF">ESF - Hydrologic Outlook</option><option value="HYD">HYD - Hydrologic Forecast</option><option value="LST">LST - Local Storm Report</option><option value="PNS">PNS - Public Information Statement</option><option value="LSR">LSR - Local Storm Report (LSR)</option><option value="NSH">NSH - Nearshore Marine Forecast</option></select></label><label>Version <select name="version" onchange="this.form.submit()"><option value="1" selected>version 1</option><option value="2">version 2</option><option value="3">version 3</option><option value="4">version 4</option><option value="5">version 5</option><option value="6">version 6</option><option value="7">version 7</option><option value="8">version 8</option><option value="9">version 9</option><option value="10">version 10</option><option value="11">version 11</option><option value="12">version 12</option><option value="13">version 13</option><option value="14">version 14</option><option value="15">version 15</option><option value="16">version 16</option><option value="17">version 17</option><option value="18">version 18</option><option value="19">version 19</option><option value="20">version 20</option><option value="21">version 21</option><option value="22">version 22</option><option value="23">version 23</option><option value="24">version 24</option><option value="25">version 25</option><option value="26">version 26</option><option value="27">version 27</option><option value="28">version 28</option><option value="29">version 29</option><option value="30">version 30</option><option value="31">version 31</option><option value="32">version 32</option><option value="33">version 33</option><option value="34">version 34</option><option value="35">version 35</option><option value="36">version 36</option><option value="37">version 37</option><option value="38">version 38</option><option value="39">version 39</option><option value="40">version 40</option><option value="41">version 41</option><option value="42">version 42</option><option value="43">version 43</option><option value="44">version 44</option><option value="45">version 45</option></select></label><button type="submit" class="ghost">Load</button><a class="btn" href="https://forecast.weather.gov/product.php?site=LOT&issuedby=LOT&product=AFD&format=TXT&version=1" target="_blank" rel="noopener" style="margin-left:auto;padding:7px 12px;background:#1b3a55;border-radius:3px;color:#fff">Open on weather.gov</a></form>
+<form class="filters" method="get" action="nws_alerts.html"><label>Product <select name="pil" onchange="this.form.submit()"><option value="AFD" selected>AFD - Area Forecast Discussion</option><option value="SPS">SPS - Special Weather Statement</option><option value="NPW">NPW - Non-Precipitation Warnings / Advisories</option><option value="CLI">CLI - Climate Report</option><option value="RWR">RWR - Regional Weather Roundup</option><option value="HWO">HWO - Hazardous Weather Outlook</option><option value="ZFP">ZFP - Zone Forecast Product</option><option value="TID">TID - Tide Report</option><option value="MWS">MWS - Marine Weather Statement</option><option value="SMW">SMW - Special Marine Warning</option><option value="SCY">SCY - Small Craft Advisory</option><option value="GLF">GLF - Great Lakes Forecast</option><option value="ESF">ESF - Hydrologic Outlook</option><option value="HYD">HYD - Hydrologic Forecast</option><option value="LST">LST - Local Storm Report</option><option value="PNS">PNS - Public Information Statement</option><option value="LSR">LSR - Local Storm Report (LSR)</option><option value="NSH">NSH - Nearshore Marine Forecast</option></select></label><label>Version <select name="version" onchange="this.form.submit()"><option value="1" selected>version 1</option><option value="2">version 2</option><option value="3">version 3</option><option value="4">version 4</option><option value="5">version 5</option><option value="6">version 6</option><option value="7">version 7</option><option value="8">version 8</option><option value="9">version 9</option><option value="10">version 10</option><option value="11">version 11</option><option value="12">version 12</option><option value="13">version 13</option><option value="14">version 14</option><option value="15">version 15</option><option value="16">version 16</option><option value="17">version 17</option><option value="18">version 18</option><option value="19">version 19</option><option value="20">version 20</option><option value="21">version 21</option><option value="22">version 22</option><option value="23">version 23</option><option value="24">version 24</option><option value="25">version 25</option><option value="26">version 26</option><option value="27">version 27</option><option value="28">version 28</option><option value="29">version 29</option><option value="30">version 30</option><option value="31">version 31</option><option value="32">version 32</option><option value="33">version 33</option><option value="34">version 34</option><option value="35">version 35</option><option value="36">version 36</option><option value="37">version 37</option><option value="38">version 38</option><option value="39">version 39</option><option value="40">version 40</option><option value="41">version 41</option><option value="42">version 42</option></select></label><button type="submit" class="ghost">Load</button><a class="btn" href="https://forecast.weather.gov/product.php?site=LOT&issuedby=LOT&product=AFD&format=TXT&version=1" target="_blank" rel="noopener" style="margin-left:auto;padding:7px 12px;background:#1b3a55;border-radius:3px;color:#fff">Open on weather.gov</a></form>
 
-<section class="panel"><h2>AFD - Area Forecast Discussion</h2><div class="sub" style="padding:8px 12px 0">KLOT / LOT - version 1 of 45</div><pre class="product">943
-FXUS63 KLOT 022333
+<section class="panel"><h2>AFD - Area Forecast Discussion</h2><div class="sub" style="padding:8px 12px 0">KLOT / LOT - version 1 of 42</div><pre class="product">672
+FXUS63 KLOT 042350
 AFDLOT
 
 Area Forecast Discussion
 National Weather Service Chicago/Romeoville, IL
-533 PM CST Wed Dec 2 2026
+550 PM CST Fri Dec 4 2026
 
 .KEY MESSAGES...
 
-- Unseasonably mild temperatures are expected through the
-  upcoming weekend.
+- Patchy drizzle and spotty showers may continue at times
+  through Saturday, along with some chance for dense fog later
+  Saturday.
 
-- A period of rain is expected Thursday night into Friday
-  morning, with lingering showers possible Friday afternoon.
+- Another larger system moves through Sunday providing another
+  round of widespread rainfall.
 
-- Another, potentially stronger, low pressure system will bring
-  rain across the region Sunday and Sunday night.
+- Temperatures are expected to remain well above normal through
+  the weekend before cooling slightly early next week.
 
 &amp;&amp;
 
 .DISCUSSION...
-Issued at 209 PM CST Wed Dec 2 2026
+Issued at 1205 PM CST Fri Dec 4 2026
 
-After a frosty morning with plenty of shallow fog, quick
-clearing allowed temps to rise into the lower 50s. Widespread
-translucent cirrus have since filtered over the region as a
-strengthening mid- level ridge shifts ENE toward the area. Broad
-low-level warm- air/moisture advection will be well underway
-tonight ahead of a occluding system entering the central High
-Plains. The combination of modest diurnal cooling under the
-cirrus and an already shallow inversion strengthening with time
-overnight suggest that low-level stratus may blossom southwest
-of the area during the night. Favorable low-level flow and
-isentropic ascent aimed toward at least northern Illinois will
-likely lead to stratus advecting across the area by around
-daybreak. With a developing surface saddle point to the
-northwest tonight transitioning to a diffuse front sagging
-toward northern Illinois on Thursday, any stratus already in
-place Thursday morning may struggle to fully erode throughout
-the day. Any stratus would dampen daytime warming, with
-widespread stratus capping max temps in the lower 50s. However,
-if stratus does not materialize, temps could make a run at 60F
-for much of the area Thursday afternoon.
+Near term concerns center around drizzle and fog through
+Saturday, and then another good slug of rain on Sunday.
 
-An axis of unseasonably moist air (PWATs at least 1.2
-inches/300 percent of normal) with an apparent warm occlusion
-associated with the approaching central CONUS system will bring
-an axis of rain across the area overnight Thursday night through
-Friday morning. Modest 600 to 400 hPa lapse rates indicate that
-relatively heavier rainfall rates are possible. In fact, cannot
-rule out a few elevated thunderstorms across the southeast half
-of the CWA Friday morning. Will also need to monitor for a
-sneaky shallow convection set-up post-occlusion Friday afternoon
-as a lagging mid-level upper-low steepens lapse rates above
-minimal low-level dry-air advection. Along with an overall
-marginal thermal environment for convection (e.g. limited
-diurnal warming not supportive of surface-based parcels), low
-ELs will likely limit lightning potential. Have included just a
-chance of showers in the forecast at this time.
+Day cloud phase microphysics RGB satellite depicts and extensive
+area of low clouds across not only the lower Great Lakes but also
+extending back across the plains, in lee of this morning`s
+shortwave.  Water vapor satellite depiction is fascinating from a
+meteorological perspective with several (somewhat symmetric though
+at slightly different latitudes) deep low pressure systems spinning
+across the CONUS. Our local wave is centered across southern
+Minnesota, with several vorticity lobes rotating toward the area on
+its southern extent. The first should clear the area fairly soon
+with a leading batch of showers/drizzle. A second wave will rotate
+through later this afternoon and early evening, bringing another
+round of scattered, light liquid precipitation, mainly across the
+norther half of the area. AT the surface, low pressure is in
+southeast Minnesota. Warm and moist low level advection of mid 50s
+dewpoints ahead of the low will provide plentiful boundary layer
+moisture top maintain low cloudiness across much of the area tonight
+and into tomorrow. Weak height rises will pass through overnight, as
+will the surface low.
 
-Ridging and little to no post-system CAA on Saturday will lead
-to a quiet and mild day on Saturday. A northern stream trough
-shifting ESE from the Canadian Prairies, an upper-level low over
-the Great Basin, and a quick-moving southern stream trough
-crossing northern Mexico will phase, in some form, into a
-congealed large eastern CONUS trough this weekend. Consensus
-guidance continues to favor a rather unsettled period of weather
-across the mid-Mississippi and Ohio River valleys Sunday into
-early Monday. While a consensus Illinois to Ohio surface track
-of a deepening surface low in December would climatologically
-speak to a major snow-maker in our area, thermal profiles
-support all rain as colder air remains locked up well north into
-Canada. Additionally, impressive PWATs (nearing 1.5 inches/350
-percent of normal) and the strong dynamics raise some concern of
-a localized flooding threat near or south of the area.
+Things get slightly more complicated on Saturday as the surface low
+shifts east, but a low pressure trough axis will linger back to the
+west. Cooler northeast flow will ooze into areas along and north of
+Interstate 88 and a frontal boundary will setup right over the area.
+Moist advection atop the boundary will lead to clouds, some fog, and
+light rain drizzle for a decent chunk of the day, and there is an
+increased signal for this in the short term guidance. There could be
+some clearing for areas south of this boundary, and thus a decent
+temperature gradient could setup with areas south approaching 60,
+while areas north linger in the lower 50s. We will also have to
+watch for fog later Saturday into Saturday night ahead of the next
+system slated for Sunday.
 
-Expansive high pressure will settle over the area during the
-middle of next week while temps cool, but remain seasonably
-warm for early December.
+The Sunday system still looks fairly formidable, though with
+less phasing with a northern stream system across the upper
+Midwest, the main impacts locally will be another soaking rain
+and some wind. Dynamically there is a coupled jet which will
+promote deep lift atop a moist airmass for early December (PWATs
+above 1&quot;), though the signal for flooding type rains should be
+delegated farther south of the area. The surface reflection will
+deepen significantly Sunday night across the eastern Great
+Lakes, ushering in cooler northwesterly winds. Forecast
+soundings safely depict a warm enough atmospheric column for any
+lingering precipitation in the evening remaining as rain,
+though it will feel noticeably colder with brisk winds
+approaching 30 mph. The signal for thunder still appears to be
+relegated south of most locations as well.
 
-Kluber
+Following the cold frontal passage on Sunday night into Monday, the
+flow aloft will turn largely zonal. Meanwhile at the surface, a
+sprawling area of high pressure will build across the plains and
+into the southern Great Lakes. Outside of any potential stratus,
+which is always a wild card this time of year, we should see dry
+conditions and some sunshine. And, in spite of high temperatures
+returning a bit closer to seasonal normals, with highs in the 40s, a
+quick glance at the CPC 6-10 day and 8-14 day outlooks still
+continues to highlight above normal temperatures through the period.
+This is indeed consistent with normal highs for the second week of
+December that hover in the upper 30s.
+
+There is a glancing blow of colder air on Thursday night with the
+passage of a broad, and somewhat deep upper trough axis. The air
+mass could be supportive  of a few snowflakes mixing in, provided
+any precipitation occurs, and is a feature on a few of ECMWF
+ensemble members. A bit of a pattern change later next weekend could
+suggest a bit more of a wintry feel across the area, though there is
+still quite a bit of uncertainty as to how deep of a cold intrusion
+will take place.
+
+KMD
 
 &amp;&amp;
 
-.AVIATION /00Z TAFS THROUGH 06Z FRIDAY/...
-Issued at 533 PM CST Wed Dec 2 2026
+.AVIATION /00Z TAFS THROUGH 06Z SUNDAY/...
+Issued at 550 PM CST Fri Dec 4 2026
 
-Main aviation forecast concerns are for the development of
-MVFR/IFR stratus and light fog late tonight into Thursday.
-Lowest conditions are expected to be west/northwest of Chicago,
-toward KRFD.
+Main aviation concerns are with periods of IFR/LIFR conditions
+in drizzle and fog Saturday.
 
-Light southerly winds less than 10 kts are expected this
-evening, eventually becoming southwest around 10 kt toward
-morning. This southerly flow on the larger scale will result in
-increasing moisture spreading into the region late tonight into
-Thursday. Latest model guidance has continued to back off on the
-widespread LIFR/VLIFR visibilities tonight into early Thursday,
-which makes sense given the increasing low-level wind field
-tonight. Some visibility reductions do appear likely as the
-higher moisture airmass arrives, especially west/northwest of
-the Chicago area (KDPA and KRFD terminals), though these are
-expected to be more in the MVFR/high-IFR range. Eventually, an
-area of low stratus is expected to develop overhead, or spread
-northeast into the area through Thursday morning. It continues
-to be unclear whether IFR cigs will develop at the Chicago-area
-terminals, and given relatively poor model performance in
-recent low-stratus events have held ceilings at low-MVFR for
-now. Higher chances for IFR exist at RFD and have maintained
-prevailing and TEMPO groups to cover this threat. Much of the
-available guidance suggests ceilings in the mid-high MVFR range
-may persist through the afternoon and evening (only the GFS
-depicts improvement to VFR by Thursday evening).
+Surface low pressure continues to track north of the terminals
+early this evening, from central WI across northern LM and MI.
+The forecast area is currently within the synoptic dry slot of
+this system, with light southwest winds and mainly MVFR
+ceilings. A secondary mid-level disturbance over the IA/WI/IL
+border region will glance the area early this evening, and will
+bring some spotty light showers and drizzle mainly for KRFD,
+with some patchy low-emd MVFR or brief IFR CIGs. Can`t rule out
+some spotty light rain/drizzle across the Chicago metro sites,
+but coverage and impacts appear to be minimal and not worthy of
+TAF inclusion.
 
-Some high-end MVFR visibilities may persist Thursday morning or
-even into the afternoon (especially across NW IL), despite
-southwest winds around 10 kts. Some of the most heavy-handed
-guidance depicts a deep enough stratus layer to produce some
-spotty drizzle, though this potential remains too low to
-introduce into the TAFs at this time. If this were to occur, it
-may be focused along the IL/WI state line (KRFD area) where a
-weak surface wind convergence is depicted. It does appear that
-surface winds will shift southeast later in the afternoon and
-evening Thursday, ahead of an area of low pressure developing
-across the Central Plains.
+A weak cold frontal trough trailing the aforementioned surface
+low will sag across the area later tonight, then stall across
+northern IL on Saturday. Guidance (forecast soundings and
+statistical output) supports a gradual lowering of CIGs back
+into IFR range toward morning in the vicinity of this trough
+axis. Exactly where the frontal trough stalls Saturday morning
+is somewhat uncertain, though guidance continues to indicate a
+shift to northeast winds at all sites except GYY. On the north
+side of this boundary, areas of drizzle and associated
+fog/lowering of ceilings is expected Saturday, as another weaker
+mid-level wave tracks overhead. IFR conditions are expected to
+prevail, but this setup may produce periods of LIFR CIGs and
+IFR visibilities Saturday morning into the afternoon hours. At
+this time, models appear to keep KGYY near/just south of the
+surface boundary, suggesting ceiling and visibility may be a bit
+higher than at the other sites.
+
+By early Saturday evening, the surface boundary is expected to
+begin to nudge back to the north, in response to another surface
+low developing out of the Southern Plains. Winds may be
+light/variable for a bit, but should eventually become light
+southeast to south-southeast during the evening. This may allow
+some gradual improvement in CIG/VIS conditions at that time.
 
 Ratzer
 

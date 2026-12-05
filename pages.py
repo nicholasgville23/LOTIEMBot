@@ -4,6 +4,7 @@ import html as _html
 import datetime as _dt
 
 NAV = [
+    ("desk.html", "Web Desk"),
     ("index.html", "Home"),
     ("vtec.html", "VTEC Browser"),
     ("iembot.html", "IEMBot Monitor"),

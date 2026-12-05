@@ -76,8 +76,13 @@ _cache = {}
 _lock = threading.Lock()
 
 
-def _get(url, accept="application/json"):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
+def _get(url, accept="application/json", body=None):
+    headers = {"User-Agent": UA, "Accept": accept}
+    data = None
+    if body is not None:
+        data = body.encode("utf-8")
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+    req = urllib.request.Request(url, data=data, headers=headers)
     with urllib.request.urlopen(req, timeout=TIMEOUT) as fh:
         raw = fh.read()
     try:
