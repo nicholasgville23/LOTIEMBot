@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="120">
+<title>KLOT LOTIEM Web Desk - KLOT WEB_SERVER</title>
+<style>
+:root{
+  --navy:#0a1a2b; --panel:#0f2437; --panel2:#13293d; --line:#1d3a52;
+  --text:#d7e6f2; --muted:#8aa6bd; --accent:#2f7fbf; --green:#1f9d55;
+  --red:#c0392b; --orange:#e08e0b; --yellow:#f2c14e; --mono:"Consolas","DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--text);
+  font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px}
+a{color:#6cb6ff;text-decoration:none}
+a:hover{text-decoration:underline}
+header{background:linear-gradient(180deg,#12324e,#0b2036);border-bottom:2px solid #2a5b86;
+  padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header .brand{font-weight:700;font-size:18px;letter-spacing:.5px}
+header .brand small{display:block;font-weight:400;font-size:11px;color:var(--muted);
+  letter-spacing:1.2px;text-transform:uppercase}
+header .clock{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--yellow);
+  text-align:right;line-height:1.35}
+nav{background:#0d2135;border-bottom:1px solid var(--line);padding:0 12px;display:flex;
+  flex-wrap:wrap;gap:2px}
+nav a{color:var(--text);padding:9px 14px;font-size:13px;border-bottom:3px solid transparent}
+nav a:hover{background:#14324c;text-decoration:none}
+nav a.on{border-bottom-color:var(--accent);background:#14324c;color:#fff}
+main{padding:16px;max-width:1400px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:15px;margin:0;padding:8px 12px;background:var(--panel2);
+  border-bottom:1px solid var(--line);color:#cfe3f5;letter-spacing:.4px}
+.sub{color:var(--muted);font-size:12px;margin:0 0 14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.panel .body{padding:10px 12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#16304a;color:#a9c6de;text-align:left;padding:7px 9px;font-weight:600;
+  font-size:12px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--line)}
+td{padding:7px 9px;border-bottom:1px solid #16304a;vertical-align:top}
+tr:hover td{background:#13293d}
+.mono{font-family:var(--mono);font-size:12.5px}
+pre.product{background:#f7f9fb;color:#10263a;font-family:var(--mono);font-size:12.5px;
+  line-height:1.45;padding:14px 16px;margin:0;white-space:pre-wrap;word-wrap:break-word;
+  max-height:70vh;overflow:auto;border-radius:3px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;
+  font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.pill.tor{background:#8e1b1b;color:#fff}
+.pill.svr{background:#c9a227;color:#1a1a1a}
+.pill.ffw{background:#1f6b3a;color:#fff}
+.pill.adv{background:#2f5f8f;color:#fff}
+.pill.watch{background:#7d4b9c;color:#fff}
+.pill.test{background:#3d4b58;color:#dbe8f3}
+.pill.ok{background:var(--green);color:#fff}
+.pill.bad{background:var(--red);color:#fff}
+.pill.idle{background:#3d4b58;color:#dbe8f3}
+button,.btn{background:var(--accent);color:#fff;border:0;border-radius:3px;padding:7px 12px;
+  font-size:13px;cursor:pointer;font-family:inherit}
+button:hover{filter:brightness(1.15)}
+button.ghost{background:#1b3a55}
+input,select{background:#0a1c2c;color:var(--text);border:1px solid var(--line);
+  border-radius:3px;padding:6px 8px;font-family:inherit;font-size:13px}
+input[type=checkbox]{width:auto}
+form.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;
+  background:var(--panel2);border-bottom:1px solid var(--line)}
+.note{background:#12293c;border-left:4px solid var(--orange);padding:10px 12px;
+  font-size:12.5px;color:#cfe0ee;border-radius:3px}
+.empty{padding:18px;color:var(--muted);font-style:italic}
+footer{border-top:1px solid var(--line);margin-top:20px;padding:12px 16px;color:var(--muted);
+  font-size:11.5px;display:flex;flex-wrap:wrap;gap:14px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:13px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--mono);font-size:12.5px}
+</style>
+</head><body>
+<header>
+  <div class="brand">KLOT LOTIEM / LOTWPS
+    <small>WFO LOT Chicago/Romeoville &middot; NOAA Weather Radio WXJ75 &amp; KBB58</small></div>
+  <div class="clock"><span id="utc">--:--:-- UTC</span><br>
+    <span id="cst">--:-- CST</span></div>
+</header>
+<nav><a href="desk.html" class="on">Web Desk</a><a href="index.html">Home</a><a href="vtec.html">VTEC Browser</a><a href="iembot.html">IEMBot Monitor</a><a href="iem_alerts.html">IEM Alerts &amp; Tests</a><a href="nws_alerts.html">NWS Alerts &amp; Tests</a><a href="status.html">Feed Status</a></nav>
+<main>
+
+<h1>KLOT LOTIEM TEXT WORKSTATION &mdash; web desk</h1>
+<p class="sub">IEMBot monitor with sound and pop-up, the IEM VTEC browser for
+Chicago/Romeoville, the NWS forecast map of the United States, and a VTEC
+history where expired products are expired and deleted.</p>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+  <section class="panel"><h2>Alert sound</h2><div class="body">
+    <button id="soundbtn" style="background:#1f9d55;width:100%">&#128276; SOUND ON</button>
+    <p class="sub" style="margin:8px 0 0">Chimes the 1050 Hz attention pip and pops up
+    a desktop notification the moment a new NWS product or IEM VTEC alert arrives.
+    Allow notifications when the browser asks.</p>
+  </div></section>
+  <section class="panel"><h2>In effect now</h2><div class="body">
+    <div style="font-size:34px;font-weight:700;color:#f2c14e"
+      id="alertcount">3</div>
+    <p class="sub" style="margin:0">Last check: <span id="lastpoll">-</span> &middot;
+    every 60 s</p>
+  </div></section>
+  <section class="panel"><h2>Send &amp; receive</h2><div class="body">
+    <p class="sub" style="margin:0 0 8px">Receiving is the live feed above. To send an
+    alert, take it into the workstation's WarnGen and BMH.</p>
+    <a class="btn" href="vtec.html">VTEC Browser</a>
+    <a class="btn" style="background:#1b3a55" href="iembot.html">IEMBot Monitor</a>
+  </div></section>
+  <section class="panel"><h2>VTEC history</h2><div class="body">
+    <button id="histbtn" class="ghost" style="width:100%">VTEC History</button>
+    <p class="sub" style="margin:8px 0 0">Expired products, with Expire Product and
+    Delete.</p>
+  </div></section>
+</div>
+
+
+
+<div id="alertpop" style="display:none;position:fixed;right:18px;top:18px;z-index:50;
+  background:#8e1b1b;color:#fff;padding:14px 16px;border-radius:6px;max-width:340px;
+  box-shadow:0 8px 30px rgba(0,0,0,.55);font-size:13px;line-height:1.5"></div>
+
+<div class="grid" style="margin-top:14px">
+  <section class="panel"><h2>NWS &amp; IEM VTEC alerts in effect &middot; LOT area</h2>
+    <table><thead><tr><th>Sent (Z)</th><th>Product</th><th>Headline</th><th>UGC</th>
+    <th>Expires (Z)</th><th>Text</th></tr></thead>
+    <tbody><tr><td class='mono' nowrap>2026-12-04 20:31Z</td><td><span class="pill idle">Special Weather Statement</span><div class='mono' style='color:#8aa6bd'>NWS</div></td><td>Special Weather Statement issued December 4 at 8:31PM EST by NWS Louisville KY</td><td class='mono'>INZ076,INZ077,INZ078,INZ079,INZ083,INZ084,INZ089,INZ090,INZ091,INZ092,KYZ023,KYZ024,KYZ025,KYZ026,KYZ027,KYZ028,KYZ029,KYZ030,KYZ031,KYZ032,KYZ033,KYZ034,KYZ035,KYZ036,KYZ037,KYZ038,KYZ039,KYZ040,KYZ041,KYZ042,KYZ043,KYZ045,KYZ046,KYZ047,KYZ048,KYZ049,KYZ053,KYZ054,KYZ055,KYZ056,KYZ057,KYZ061,KYZ062,KYZ063,KYZ064,KYZ065,KYZ066,KYZ067,KYZ070,KYZ071,KYZ072,KYZ073,KYZ074,KYZ075,KYZ076,KYZ077,KYZ078,KYZ081,KYZ082</td><td class='mono' nowrap>2026-12-05 04:00Z</td><td></td></tr><tr><td class='mono' nowrap>2026-12-04 20:09Z</td><td><span class="pill idle">Special Weather Statement</span><div class='mono' style='color:#8aa6bd'>NWS</div></td><td>Special Weather Statement issued December 4 at 8:09PM EST by NWS Wilmington OH</td><td class='mono'>INZ050,INZ058,INZ059,INZ066,INZ073,INZ074,INZ075,INZ080,KYZ089,KYZ090,KYZ091,KYZ092,KYZ093,KYZ094,KYZ095,KYZ096,OHZ060,OHZ061,OHZ070,OHZ071,OHZ077,OHZ078</td><td class='mono' nowrap>2026-12-04 23:00Z</td><td></td></tr><tr><td class='mono' nowrap>2026-12-04 14:07Z</td><td><span class="pill idle">Special Weather Statement</span><div class='mono' style='color:#8aa6bd'>NWS</div></td><td>Special Weather Statement issued December 4 at 2:07PM EST by NWS Indianapolis IN</td><td class='mono'>INZ043,INZ044,INZ045,INZ046,INZ051,INZ052,INZ053,INZ054,INZ060,INZ061,INZ062,INZ063,INZ067,INZ068,INZ069,INZ070,INZ071</td><td class='mono' nowrap>2026-12-05 09:00Z</td><td></td></tr></tbody></table>
+  </section>
+</div>
+
+<div id="history" class="panel" style="display:none;margin-top:14px">
+  <h2>VTEC History &middot; expired products</h2>
+  <div class="body"><div class="empty">Open VTEC History above to load it.</div></div>
+</div>
+
+<div class="grid g2" style="margin-top:14px">
+  <section class="panel"><h2>IEMBot Monitor &middot; room LOT</h2>
+    <table><thead><tr><th>Timestamp (Z)</th><th>Author</th><th>Message</th></tr></thead>
+    <tbody><tr><td colspan="3" class="empty">The LOT IEMBot room is quiet right now.</td></tr></tbody></table>
+  </section>
+  <section class="panel"><h2>Latest VTEC events &middot; KLOT</h2>
+    <table><thead><tr><th>Issued (Z)</th><th>Product</th><th>Event</th></tr></thead>
+    <tbody><tr><td class="mono">2026-12-04 15:34Z</td><td><span class="pill adv">MF Advisory</span></td><td><a href="vtec.html?year=2026&phenomena=MF&significance=Y&eventid=0016">#0016</a></td></tr><tr><td class="mono">2026-12-04 12:00Z</td><td><span class="pill adv">Small Craft Advisory</span></td><td><a href="vtec.html?year=2026&phenomena=SC&significance=Y&eventid=0103">#0103</a></td></tr><tr><td class="mono">2026-11-29 21:00Z</td><td><span class="pill adv">Small Craft Advisory</span></td><td><a href="vtec.html?year=2026&phenomena=SC&significance=Y&eventid=0102">#0102</a></td></tr><tr><td class="mono">2026-11-27 15:00Z</td><td><span class="pill adv">Small Craft Advisory</span></td><td><a href="vtec.html?year=2026&phenomena=SC&significance=Y&eventid=0101">#0101</a></td></tr><tr><td class="mono">2026-11-26 21:00Z</td><td><span class="pill tor">Gale Warning</span></td><td><a href="vtec.html?year=2026&phenomena=GL&significance=W&eventid=0023">#0023</a></td></tr><tr><td class="mono">2026-11-25 21:00Z</td><td><span class="pill adv">Small Craft Advisory</span></td><td><a href="vtec.html?year=2026&phenomena=SC&significance=Y&eventid=0100">#0100</a></td></tr><tr><td class="mono">2026-11-22 20:00Z</td><td><span class="pill adv">Small Craft Advisory</span></td><td><a href="vtec.html?year=2026&phenomena=SC&significance=Y&eventid=0099">#0099</a></td></tr><tr><td class="mono">2026-11-19 02:00Z</td><td><span class="pill adv">Small Craft Advisory</span></td><td><a href="vtec.html?year=2026&phenomena=SC&significance=Y&eventid=0098">#0098</a></td></tr>
+    </tbody></table>
+    <div class="body"><a class="btn" href="vtec.html">Open the VTEC Browser</a></div>
+  </section>
+</div>
+
+<div style="margin-top:14px">
+<script>window.KLOT_USA = {"outline": [[-124.7, 48.4], [-123.0, 48.2], [-122.8, 47.9], [-124.1, 46.9], [-123.9, 46.1], [-124.0, 44.6], [-124.4, 43.4], [-124.2, 42.0], [-124.4, 40.4], [-123.8, 39.4], [-122.5, 37.8], [-121.0, 36.3], [-120.6, 35.1], [-119.6, 34.4], [-118.4, 34.0], [-117.1, 32.5], [-114.7, 32.7], [-111.0, 31.3], [-108.2, 31.3], [-106.5, 31.8], [-104.9, 30.6], [-103.1, 29.0], [-101.4, 29.8], [-99.5, 27.5], [-97.1, 25.9], [-97.2, 27.8], [-95.2, 29.0], [-93.8, 29.7], [-91.5, 29.2], [-89.6, 29.1], [-89.0, 30.4], [-87.5, 30.3], [-85.4, 29.7], [-84.0, 30.1], [-82.7, 27.9], [-81.1, 25.2], [-80.1, 25.8], [-80.5, 27.4], [-81.0, 29.5], [-81.4, 31.1], [-80.9, 32.1], [-79.2, 33.2], [-77.9, 34.0], [-75.9, 35.2], [-76.0, 36.9], [-75.7, 38.0], [-74.9, 39.0], [-74.0, 40.5], [-72.0, 41.0], [-70.6, 41.6], [-70.0, 42.0], [-70.8, 42.9], [-70.0, 43.7], [-68.0, 44.3], [-67.0, 44.8], [-67.8, 45.7], [-69.2, 47.3], [-68.2, 47.4], [-67.8, 47.1], [-69.0, 47.6], [-70.0, 46.7], [-71.5, 45.0], [-74.7, 45.0], [-75.4, 44.8], [-76.5, 44.2], [-79.0, 43.3], [-79.1, 42.9], [-80.5, 42.3], [-82.4, 41.7], [-83.1, 42.3], [-82.5, 43.0], [-82.6, 45.0], [-84.6, 46.5], [-88.0, 48.3], [-89.6, 48.0], [-92.0, 46.7], [-95.0, 49.0], [-95.2, 49.4], [-104.0, 49.0], [-110.0, 49.0], [-116.0, 49.0], [-122.8, 49.0], [-124.7, 48.4]], "alerts": []};</script>
+<section class="panel">
+  <h2>NWS Forecast &middot; USA map &middot; active alerts</h2>
+  <div style="position:relative;background:#0d1c2b">
+    <svg id="usamap" viewBox="0 0 1000 620" style="width:100%;height:auto;display:block;
+      cursor:grab;touch-action:none"></svg>
+    <div style="position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px">
+      <button id="uzin" title="Zoom in">+</button>
+      <button id="uzout" title="Zoom out">&minus;</button>
+      <button id="uzreset" class="ghost" title="Reset view">&#8634;</button>
+    </div>
+    <div style="position:absolute;bottom:8px;left:10px;font-size:11px;color:#cfe0ee;
+      background:rgba(6,18,30,.75);padding:6px 10px;border-radius:3px">
+      Active NWS alerts for the United States, from api.weather.gov &middot; drag to pan
+      &middot; wheel or + / &minus; to zoom &middot; click a polygon for its office.
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+const M = window.KLOT_USA;
+const svg = document.getElementById('usamap');
+if (!svg) return;
+const NS = 'http://www.w3.org/2000/svg';
+const W = 1000, H = 620, pad = 16;
+const b = {south:24.0, north:49.6, west:-125.4, east:-66.6};
+function proj(lon, lat){
+  const x = (lon - b.west) / (b.east - b.west);
+  const y = (b.north - lat) / (b.north - b.south);
+  return [pad + x * (W - 2*pad), pad + y * (H - 2*pad)];
+}
+function el(n, a){ const e = document.createElementNS(NS, n);
+  for (const k in a) e.setAttribute(k, a[k]); return e; }
+function d(rings){
+  return rings.map(r => r.map((p,i) => { const q = proj(p[0], p[1]);
+    return (i?'L':'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ') + ' Z').join(' ');
+}
+let view = {x:0, y:0, k:1};
+const gRoot = el('g'); svg.appendChild(gRoot);
+svg.insertBefore(el('rect', {x:0,y:0,width:W,height:H,fill:'#0d1c2b'}), gRoot);
+gRoot.appendChild(el('path', {d: d([M.outline]), fill:'#213a2c', stroke:'#5f8f76',
+  'stroke-width':1.2}));
+const gAlerts = el('g'); gRoot.appendChild(gAlerts);
+M.alerts.forEach(a => {
+  if (!a.rings || !a.rings.length) return;
+  const p = el('path', {d: d(a.rings), fill:a.color, 'fill-opacity':0.20,
+    stroke:a.color, 'stroke-width':1.4});
+  const t = el('title');
+  t.textContent = `${a.event}\n${a.area}\nexpires ${a.expires || 'n/a'}`;
+  p.appendChild(t);
+  if (a.href) p.addEventListener('click', () => { window.location = a.href; });
+  gAlerts.appendChild(p);
+});
+function apply(){ gRoot.setAttribute('transform',
+  `translate(${view.x},${view.y}) scale(${view.k})`); }
+function zoom(f, cx, cy){
+  const k = Math.min(14, Math.max(0.7, view.k * f));
+  const px = cx === undefined ? W/2 : cx, py = cy === undefined ? H/2 : cy;
+  view.x = px - (px - view.x) * (k / view.k);
+  view.y = py - (py - view.y) * (k / view.k);
+  view.k = k; apply();
+}
+const zin = document.getElementById('uzin'), zout = document.getElementById('uzout'),
+      zr = document.getElementById('uzreset');
+if (zin) zin.onclick = () => zoom(1.4);
+if (zout) zout.onclick = () => zoom(1/1.4);
+if (zr) zr.onclick = () => { view = {x:0,y:0,k:1}; apply(); };
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = svg.getBoundingClientRect();
+  zoom(e.deltaY < 0 ? 1.2 : 1/1.2, (e.clientX-r.left)*(W/r.width),
+       (e.clientY-r.top)*(H/r.height));
+}, {passive:false});
+let drag = null;
+svg.addEventListener('mousedown', e => { drag = {x:e.clientX, y:e.clientY,
+  vx:view.x, vy:view.y}; svg.style.cursor = 'grabbing'; });
+window.addEventListener('mousemove', e => { if (!drag) return;
+  const r = svg.getBoundingClientRect();
+  view.x = drag.vx + (e.clientX-drag.x)*(W/r.width);
+  view.y = drag.vy + (e.clientY-drag.y)*(H/r.height); apply(); });
+window.addEventListener('mouseup', () => { drag = null; svg.style.cursor = 'grab'; });
+apply();
+})();
+</script>
+</div>
+
+<div class="grid g2" style="margin-top:14px">
+  <section class="panel"><h2>Iowa Environmental Mesonet &middot; VTEC Browser</h2>
+    <div class="body">
+      <p class="sub">The same VTEC service IEM publishes, for KLOT/LOT: every event,
+      the map at any past moment, and the product text.</p>
+      <a class="btn" href="vtec.html">VTEC Browser (Chicago / IEM)</a>
+      <a class="btn" style="background:#1b3a55" target="_blank" rel="noopener"
+        href="https://mesonet.agron.iastate.edu/vtec/">mesonet.agron.iastate.edu/vtec</a>
+    </div></section>
+  <section class="panel"><h2>NWS Forecast &middot; Chicago/Romeoville</h2>
+    <div class="body">
+      <p class="sub">The office forecast, the WWA summary and the local warnings.</p>
+      <a class="btn" href="nws_alerts.html">NWS Alerts &amp; Tests</a>
+      <a class="btn" style="background:#1b3a55" target="_blank" rel="noopener"
+        href="https://www.weather.gov/lot/">weather.gov/lot</a>
+    </div></section>
+</div>
+<script>
+(function(){
+const refreshMs = 60000;
+let soundOn = true, lastIds = new Set();
+
+function chime(){
+  if (!soundOn) return;
+  try {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    const ctx = chime.ctx || (chime.ctx = new C());
+    // NWS alert attention: two short 1050 Hz pips, like the NWR tone
+    [0, 0.42].forEach(offset => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = 1050;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + offset);
+      g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + offset + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + offset + 0.34);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + offset); o.stop(ctx.currentTime + offset + 0.36);
+    });
+  } catch (e) {}
+}
+
+function notify(list){
+  if (!soundOn || !list.length) return;
+  chime();
+  const first = list[0];
+  const body = list.length === 1
+    ? `${first.event} — ${first.area || ''}`
+    : `${list.length} new alerts — ${first.event} …`;
+  if (window.Notification && Notification.permission === 'granted') {
+    const n = new Notification('KLOT LOTIEM — NWS / IEM VTEC alert', {body});
+    n.onclick = () => window.focus();
+  }
+  const box = document.getElementById('alertpop');
+  if (box) {
+    box.innerHTML = `<b>${list.length} new alert${list.length>1?'s':''}</b><br>`
+      + list.slice(0,4).map(a => `${a.event} &middot; ${a.area || ''}`).join('<br>')
+      + `<div style="margin-top:6px"><button onclick="this.closest('#alertpop').style.display='none'">
+         Dismiss</button></div>`;
+    box.style.display = 'block';
+    setTimeout(() => { box.style.display = 'none'; }, 20000);
+  }
+}
+
+async function poll(){
+  try {
+    const r = await fetch('desk.json?t=' + Date.now(), {cache:'no-store'});
+    const data = await r.json();
+    const ids = new Set(data.alerts.map(a => a.id));
+    const fresh = data.alerts.filter(a => !lastIds.has(a.id));
+    if (lastIds.size && fresh.length) notify(fresh);
+    lastIds = ids;
+    const badge = document.getElementById('alertcount');
+    if (badge) badge.textContent = data.alerts.length;
+    const stamp = document.getElementById('lastpoll');
+    if (stamp) stamp.textContent = new Date().toLocaleTimeString('en-US',
+      {timeZone:'America/Chicago', timeZoneName:'short'});
+  } catch (e) {}
+}
+
+function toggleSound(btn){
+  soundOn = !soundOn;
+  btn.textContent = soundOn ? '\uD83D\uDD14 SOUND ON' : '\uD83D\uDD07 SOUND OFF';
+  btn.style.background = soundOn ? '#1f9d55' : '#3d4b58';
+  if (soundOn) chime();
+}
+
+async function askPermission(){
+  if (window.Notification && Notification.permission === 'default') {
+    try { await Notification.requestPermission(); } catch (e) {}
+  }
+}
+
+async function loadHistory(){
+  const box = document.getElementById('history');
+  box.innerHTML = '<div class="empty">loading VTEC history…</div>';
+  try {
+    const r = await fetch('desk.json?t=' + Date.now(), {cache:'no-store'});
+    const data = await r.json();
+    if (!data.history.length) {
+      box.innerHTML = '<div class="empty">No expired alerts yet. Alerts appear here '
+        + 'when they pass their expiration time or when you expire one.</div>';
+      return;
+    }
+    box.innerHTML = '<table><thead><tr><th>Issued</th><th>Product</th><th>Area</th>'
+      + '<th>Expired</th><th>Why</th><th>Action</th></tr></thead><tbody>'
+      + data.history.map(a => `<tr><td class="mono">${(a.sent||'').replace('T',' ').slice(0,16)}Z</td>
+          <td><b>${a.event||''}</b><div class="mono" style="color:#8aa6bd">${a.id}</div></td>
+          <td class="mono">${a.area||''}</td>
+          <td class="mono">${(a.expires||'').replace('T',' ').slice(0,16)}Z</td>
+          <td>${a.ended||''}</td>
+          <td style="white-space:nowrap">
+            <button class="ghost" onclick="deskAction('expire','${a.id}')">Expire Product</button>
+            <button style="background:#c0392b" onclick="deskAction('delete','${a.id}')">Delete</button>
+          </td></tr>`).join('') + '</tbody></table>';
+  } catch (e) {
+    box.innerHTML = '<div class="empty">Could not load the history.</div>';
+  }
+}
+
+async function deskAction(kind, id){
+  if (kind === 'delete' && !confirm('Delete this expired product from the VTEC history?')) return;
+  await fetch('desk.json?action=' + kind + '&id=' + encodeURIComponent(id),
+              {method:'POST', cache:'no-store'});
+  loadHistory();
+  poll();
+}
+
+window.deskAction = deskAction;
+window.toggleSound = toggleSound;
+window.loadHistory = loadHistory;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = document.getElementById('soundbtn');
+  if (btn) { btn.textContent = '\uD83D\uDD14 SOUND ON';
+    btn.onclick = () => { askPermission(); toggleSound(btn); }; }
+  poll();
+  setInterval(poll, refreshMs);
+  setInterval(() => { if (document.getElementById('history').style.display !== 'none')
+    loadHistory(); }, 120000);
+  const hb = document.getElementById('histbtn');
+  if (hb) hb.onclick = () => {
+    const box = document.getElementById('history');
+    const open = box.style.display !== 'none';
+    box.style.display = open ? 'none' : 'block';
+    hb.textContent = open ? 'VTEC History' : 'Hide VTEC History';
+    if (!open) loadHistory();
+  };
+});
+})();
+</script>
+</main>
+<footer>
+  <span>KLOT LOTIEM TEXT WORKSTATION &middot; WEB_SERVER</span>
+  <span>IEMBot &amp; VTEC: Iowa Environmental Mesonet (mesonet.agron.iastate.edu)</span>
+  <span>Products &amp; WWA: National Weather Service (weather.gov / forecast.weather.gov)</span>
+  <span>Data is provided without warranty; not an official NWS product.</span>
+</footer>
+<script>
+function tick(){
+  const now = new Date();
+  const p = n => String(n).padStart(2,'0');
+  document.getElementById('utc').textContent =
+    now.getUTCFullYear()+'-'+p(now.getUTCMonth()+1)+'-'+p(now.getUTCDate())+' '+
+    p(now.getUTCHours())+':'+p(now.getUTCMinutes())+':'+p(now.getUTCSeconds())+' UTC';
+  const c = new Date(now.toLocaleString('en-US',{timeZone:'America/Chicago'}));
+  document.getElementById('cst').textContent =
+    p(c.getMonth()+1)+'/'+p(c.getDate())+' '+p(c.getHours())+':'+p(c.getMinutes())+
+    (now.toLocaleString('en-US',{timeZone:'America/Chicago',timeZoneName:'short'})
+      .includes('CDT') ? ' CDT' : ' CST');
+}
+tick(); setInterval(tick,1000);
+</script>
+</body></html>

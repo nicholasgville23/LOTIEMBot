@@ -27,9 +27,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import build_pages as B  # noqa: E402
+import desk as D  # noqa: E402
 import vtec_browser as V  # noqa: E402
 
 PAGES = {
+    "desk.html": lambda: D.desk(),
     "index.html": lambda: B.index(),
     "iembot.html": lambda: B.iembot(),
     "iem_alerts.html": lambda: B.iem_alerts(),
@@ -61,6 +63,8 @@ def build(verbose=True):
 def render_dynamic(path, query):
     """Render vtec.html / product.html with their query string."""
     q = {k: v[0] for k, v in urllib.parse.parse_qs(query).items()}
+    if path == "/desk.html":
+        return D.desk()
     if path == "/vtec.html":
         return V.vtec(q.get("year"), q.get("phenomena", ""),
                       q.get("significance", ""), q.get("eventid", ""),
@@ -70,13 +74,55 @@ def render_dynamic(path, query):
     return None
 
 
+def desk_json(query):
+    """Live alerts + VTEC history for the desk page (GET and POST)."""
+    q = {k: v[0] for k, v in urllib.parse.parse_qs(query).items()}
+    action, ident = q.get("action"), q.get("id", "")
+    if action == "expire" and ident:
+        D.expire(ident)
+    elif action == "delete" and ident:
+        D.delete(ident)
+    elif action == "restore" and ident:
+        D.restore(ident)
+    return D.history_json()
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(HERE), **kwargs)
 
+    def _json(self, payload):
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
+        length = int(self.headers.get("Content-Length") or 0)
+        if length:
+            self.rfile.read(length)
+        if parsed.path == "/desk.json":
+            try:
+                self._json(desk_json(parsed.query))
+            except Exception:
+                traceback.print_exc()
+                self.send_error(500)
+            return
+        self.send_error(405)
+
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
-        if parsed.path in ("/vtec.html", "/product.html") and parsed.query:
+        if parsed.path == "/desk.json":
+            try:
+                self._json(desk_json(parsed.query))
+            except Exception:
+                traceback.print_exc()
+                self.send_error(500)
+            return
+        if parsed.path in ("/vtec.html", "/product.html", "/desk.html") and parsed.query:
             try:
                 html = render_dynamic(parsed.path, parsed.query)
             except Exception:
