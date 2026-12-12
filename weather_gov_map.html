@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>National Weather Service | Chicago/Romeoville, IL - Northwest Indiana</title>
+<style>
+  :root{
+    --chrome:#0b3d6d; --chrome2:#12508f; --ink:#1b2a3a; --panel:#fff;
+    --line:#b9c6d3; --muted:#5c6b7c;
+    --water:#a9cee2; --land:#e9e6db; --county:#93a3b2; --countyfill:#fbfaf5;
+    --out:#e4e1d6; --outline:#c3c0b3; --city:#23374a; --hwy:#c9b06a;
+  }
+  body.cave{
+    --chrome:#080f15; --chrome2:#101c26; --ink:#cfe0ee; --panel:#0e1821;
+    --line:#26394a; --muted:#89a2b6;
+    --water:#0a1a24; --land:#141f28; --county:#3d5d73; --countyfill:#101b24;
+    --out:#0f1a22; --outline:#233442; --city:#e2f3ff; --hwy:#33424c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:13px;
+       background:#e8edf2;color:var(--ink)}
+  body.cave{background:#0a1015}
+  header{background:var(--chrome);color:#fff;padding:8px 16px;display:flex;
+         align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{font-weight:700;font-size:17px}
+  .logo span{color:#63b8ff}
+  header .who{font-size:12px;color:#cfe3f7}
+  header nav{display:flex;gap:13px;font-size:12px;color:#cfe3f7;margin-left:auto}
+  header nav span{cursor:pointer}
+  header nav span:hover{color:#fff;text-decoration:underline}
+  .bar{background:var(--chrome2);color:#fff;font-size:12px;padding:4px 16px;display:flex;
+       gap:18px;align-items:center;flex-wrap:wrap}
+  .bar .spacer{margin-left:auto}
+  .bar button{font-size:11.5px;padding:2px 8px;border:1px solid #6ea3d6;background:transparent;
+              color:#fff;border-radius:3px;cursor:pointer;font-family:inherit}
+  .d2d{display:none;background:#080f15;border-bottom:1px solid #223140;padding:3px 6px;
+       gap:3px;flex-wrap:wrap;font-size:10.5px;color:#9fb6c9;align-items:center}
+  body.cave .d2d{display:flex}
+  .d2d .tb{border:1px solid #33485b;background:#121c25;color:#a9c0d3;padding:2px 6px;
+           border-radius:2px;font-size:10.5px}
+  .d2d .tb.on{background:#1d3f5c;color:#fff;border-color:#3f7ba6}
+  .d2d .grp{border-left:1px solid #263747;padding-left:4px;margin-left:2px;display:flex;gap:3px}
+  .d2d .cbar{display:flex;margin-left:4px}
+  .d2d .cbar i{width:14px;height:11px;display:block}
+  .d2d .lbl{color:#6f879b}
+  .layout{display:flex;align-items:stretch;min-height:calc(100vh - 96px)}
+  .mainbox{flex:1;min-width:0;padding:8px 12px 12px}
+  .maptitle{font-weight:600;font-size:14px;margin:2px 0 6px;color:var(--ink)}
+  .frame{border:1px solid #9fb0c2;background:var(--panel)}
+  body.cave .frame{border-color:#2e4457}
+  .maparea{position:relative;height:calc(100vh - 292px);min-height:420px;overflow:hidden;
+           background:var(--land);cursor:grab}
+  .maparea.drag{cursor:grabbing}
+  svg{width:100%;height:100%;display:block;user-select:none}
+  .county{fill:var(--countyfill);stroke:var(--county);stroke-width:1;
+          vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .12s}
+  .county:hover{fill:#fff4cc}
+  body.cave .county:hover{fill:#1c3243}
+  .county.out{fill:var(--out);stroke:var(--outline);cursor:pointer}
+  .county.flood{fill:rgba(0,179,74,.34);stroke:#0a8740}
+  .county.tor{fill:rgba(198,40,40,.38);stroke:#9d1e1e}
+  .county.svr{fill:rgba(255,153,0,.34);stroke:#b06a00}
+  .county.sel{stroke:#c62828;stroke-width:2.6}
+  .hwy{fill:none;stroke:var(--hwy);stroke-width:1.3;opacity:.55;
+       vector-effect:non-scaling-stroke;pointer-events:none}
+  .river{fill:none;stroke:#7fa9c7;stroke-width:1.2;opacity:.8;
+         vector-effect:non-scaling-stroke;pointer-events:none}
+  text{pointer-events:none}
+  .city{font-size:10px;fill:var(--city);paint-order:stroke;stroke:var(--countyfill);
+        stroke-width:2.6px;stroke-linejoin:round;font-weight:500}
+  body.cave .city{stroke:#0a1015}
+  .cnty-lab{font-size:7px;fill:var(--muted);text-anchor:middle;letter-spacing:.3px}
+  .out-lab{font-size:7px;fill:#9a9789;text-anchor:middle;letter-spacing:.3px}
+  body.cave .out-lab{fill:#4c6478}
+  .stw{font-size:8px;fill:#5d7590;font-family:Consolas,monospace}
+  body.cave .stw{fill:#79b2da}
+  .zoomctl{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:4px;z-index:4}
+  .zoomctl button{width:32px;height:30px;font-size:17px;line-height:1;background:#fff;
+                  border:1px solid #8c9fb2;border-radius:3px;cursor:pointer;color:#123;
+                  box-shadow:0 1px 2px rgba(0,0,0,.22);font-family:inherit}
+  .zoomctl button:hover{background:#eef6ff}
+  body.cave .zoomctl button{background:#15202a;border-color:#3d5a70;color:#cfe6f8}
+  .legend{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.93);
+          border:1px solid #b6c3d1;border-radius:3px;padding:6px 9px;font-size:10.5px;
+          line-height:1.55;color:#2b3f53;z-index:4}
+  body.cave .legend{background:rgba(8,15,21,.9);border-color:#2e4457;color:#a9c3d8}
+  .legend i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px;
+            border:1px solid rgba(0,0,0,.28)}
+  .horn{position:absolute;left:10px;bottom:8px;font-size:10.5px;color:#3b5670;z-index:4}
+  body.cave .horn{color:#7fa1bb}
+  .mapfoot{display:flex;justify-content:space-between;gap:10px;padding:4px 8px;
+           font-size:11.5px;border-top:1px solid var(--line);background:var(--panel);
+           color:var(--muted)}
+  .mapfoot b{color:var(--ink)}
+  aside{width:310px;border-left:1px solid #9fb0c2;background:var(--panel);display:flex;
+        flex-direction:column}
+  .hdrtabs{display:flex;border-bottom:1px solid var(--line)}
+  .hdrtabs button{flex:1;border:none;border-right:1px solid var(--line);background:#e1e7ed;
+                  padding:8px 6px;font-size:13px;cursor:pointer;font-family:inherit;
+                  color:#2b3f53;font-weight:600}
+  .hdrtabs button:last-child{border-right:none}
+  .hdrtabs button.on{background:var(--panel)}
+  body.cave .hdrtabs button{background:#16232e;color:#a9c3d8}
+  body.cave .hdrtabs button.on{background:#0e1821;color:#fff}
+  .sidebody{flex:1;overflow-y:auto;padding:10px 12px}
+  .sidebody h4{margin:2px 0 7px;font-size:12px;color:#24507d}
+  body.cave .sidebody h4{color:#8fc4ea}
+  .link{color:#0b57a4;text-decoration:underline;font-size:12.5px}
+  body.cave .link{color:#6fb4ea}
+  .hz{display:flex;gap:7px;align-items:flex-start;margin:9px 0;font-size:12px;line-height:1.4;
+      cursor:pointer}
+  .hz:hover .hzname{text-decoration:underline}
+  .sw{width:14px;height:14px;flex:0 0 14px;border:1px solid rgba(0,0,0,.35);margin-top:1px}
+  .hzname{color:#0b57a4;font-weight:600}
+  body.cave .hzname{color:#6fb4ea}
+  .hzmeta{color:var(--muted);font-size:11px;display:block}
+  .clist{width:100%;border-collapse:collapse;font-size:12px}
+  .clist th{text-align:left;font-size:11px;color:var(--muted);border-bottom:1px solid var(--line);
+            padding:3px 4px;font-weight:600}
+  .clist td{padding:4px 4px;border-bottom:1px solid #edf1f5;cursor:pointer}
+  .clist tr:hover td{background:#eef6ff}
+  body.cave .clist td{border-bottom-color:#1e2d3a}
+  .clist .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+  .fc{border-top:1px solid var(--line);padding:9px 12px;background:var(--panel)}
+  .fc h3{margin:0 0 2px;font-size:13px}
+  .fc .sub{color:var(--muted);font-size:11.5px;margin-bottom:5px}
+  .fcrow{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0;
+         border-bottom:1px dotted #dde4ec}
+  .fcrow:last-child{border-bottom:none}
+  body.cave .fcrow{border-bottom-color:#1e2d3a}
+  .cards{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+  .card{flex:1;min-width:260px;background:var(--panel);border:1px solid var(--line);
+        padding:8px 10px;font-size:12px;line-height:1.45}
+  .card h5{margin:0 0 4px;font-size:12px;color:#24507d}
+  body.cave .card h5{color:#8fc4ea}
+  footer{font-size:11px;color:#5c6b7c;padding:7px 14px;border-top:1px solid #c3ceda;
+         background:#e5ebf0}
+  body.cave footer{background:#0b1319;border-color:#223140;color:#7d95a8}
+  @media (max-width:900px){.layout{flex-direction:column}aside{width:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">National Weather Service <span>weather.gov</span></div>
+  <div class="who">Chicago/Romeoville, IL (LOT) &mdash; Northwest Indiana</div>
+  <nav><span>Forecasts</span><span>Warnings</span><span>Radar</span><span>Rivers</span>
+       <span>NWR</span><span>Climate</span></nav>
+</header>
+
+<div class="bar">
+  <span>WFO: KLOT</span>
+  <span>Products: SVRLOT &middot; TORLOT &middot; FFWLOT &middot; SPSLOT</span>
+  <span class="spacer"></span>
+  <button id="styleBtn">CAVE D2D view</button>
+  <span id="utcClock"></span>
+</div>
+
+<div class="d2d" id="d2dbar">
+  <span class="tb">D2D</span>
+  <span class="tb on">REF</span><span class="tb">VEL</span><span class="tb">SRM</span>
+  <span class="tb">ET</span><span class="tb">COMP</span>
+  <span class="grp"><span class="tb on">&#9654;</span><span class="tb">&#9612;&#9612;</span>
+    <span class="tb">&#9612;&#9654;</span><span class="tb">&#9654;&#9612;</span></span>
+  <span class="grp"><span class="tb">HOME</span><span class="tb">FIT BOX</span>
+    <span class="tb">OPC</span><span class="tb">LTG</span></span>
+  <span class="grp"><span class="lbl">COUNTIES</span><span class="tb on">ON</span>
+    <span class="tb">ZONES</span><span class="tb">MARINE</span><span class="tb">LABELS</span></span>
+  <span class="grp"><span class="lbl">FRAME</span><span class="tb">240</span>
+    <span class="tb">LAST</span></span>
+  <span class="cbar">
+    <i style="background:#00ec00"></i><i style="background:#01a801"></i>
+    <i style="background:#ffff00"></i><i style="background:#e7c000"></i>
+    <i style="background:#ff9000"></i><i style="background:#ff0000"></i>
+    <i style="background:#c00000"></i><i style="background:#ff00ff"></i>
+  </span>
+  <span style="margin-left:auto" id="caveStamp">KLOT 16:02Z 12/09/26</span>
+</div>
+
+<div class="layout">
+  <div class="mainbox">
+    <div class="maptitle" id="mapTitle">Click a location below for detailed forecast.</div>
+    <div class="frame">
+      <div class="maparea" id="maparea">
+        <svg id="map" viewBox="0 0 660 430" preserveAspectRatio="xMidYMid meet"
+             role="img" aria-label="Map of northeast Illinois and northwest Indiana">
+          <rect x="0" y="0" width="660" height="430" fill="var(--land)"></rect>
+          <g id="lakeG"></g>
+          <g id="countyG"></g>
+          <g id="hwyG"></g>
+          <g id="cellG"></g>
+          <g id="labelG"></g>
+          <g id="stnG"></g>
+        </svg>
+        <div class="zoomctl">
+          <button id="zin" title="Zoom in">+</button>
+          <button id="zout" title="Zoom out">&minus;</button>
+          <button id="zreset" title="Show all" style="font-size:10px">ALL</button>
+          <button id="zil" title="Illinois" style="font-size:9px">IL</button>
+          <button id="zin2" title="Northwest Indiana" style="font-size:9px">IN</button>
+        </div>
+        <div class="legend">
+          <i style="background:rgba(0,179,74,.45)"></i>Flood Warning<br>
+          <i style="background:rgba(198,40,40,.5)"></i>Tornado Warning<br>
+          <i style="background:rgba(255,153,0,.45)"></i>Severe Thunderstorm<br>
+          <i style="background:#fbfaf5;border:1px solid #93a3b2"></i>KLOT county
+        </div>
+        <div class="horn" id="hintTxt">Click a county for its detailed forecast</div>
+      </div>
+      <div class="mapfoot">
+        <span>Last Map Update: <b id="lastUpd">--:--:-- --</b></span>
+        <span id="viewInfo">Zoom 1.0&times;</span>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h5>Hazardous Weather Outlook &mdash; HWOLOT</h5>
+        Isolated severe storms this evening across northwest Indiana. Damaging wind is the main
+        threat. Spotter activation may be needed after 6 PM CST.
+      </div>
+      <div class="card">
+        <h5>NWR transmitters (BMH)</h5>
+        <span style="color:#0a8a3c">&#9679;</span> WXJ75 Valparaiso 162.400 MHz<br>
+        <span style="color:#0a8a3c">&#9679;</span> KBB58 Gary 162.425 MHz<br>
+        <span style="color:#6b7684">SAME 018127 active for the tornado warning</span>
+      </div>
+    </div>
+  </div>
+
+  <aside>
+    <div class="hdrtabs">
+      <button class="on" data-st="all">All Hazards</button>
+      <button data-st="county">By County</button>
+    </div>
+    <div class="sidebody" id="sideAll">
+      <h4><a class="link" href="#" id="wwaLink">Watches, Warnings &amp; Advisories</a></h4>
+      <div id="hazList"></div>
+      <h4 style="margin-top:14px">County warning area</h4>
+      <div style="font-size:11.5px;color:var(--muted);line-height:1.5">
+        23 counties: 17 in Illinois, 6 in northwest Indiana, plus the Illinois and Indiana
+        nearshore waters of Lake Michigan (LMZ743 / LMZ744).
+      </div>
+    </div>
+    <div class="sidebody" id="sideCounty" style="display:none">
+      <table class="clist">
+        <thead><tr><th>County</th><th>State</th><th>Hazard</th></tr></thead>
+        <tbody id="cRows"></tbody>
+      </table>
+    </div>
+    <div class="fc" id="fcBox">
+      <h3>Porter County, IN</h3>
+      <div class="sub">INC127 &middot; KLOT &mdash; zone INZ002</div>
+      <div id="fcRows"></div>
+    </div>
+  </aside>
+</div>
+
+<footer>
+  National Weather Service style display for the KLOT LOTIEM TEXT WORKSTATION. Data shown is
+  sample data for the workstation, not a live NWS feed. LOTWPS distributing, LOTIEM receiving.
+</footer>
+
+<script>
+/* ------------------------------------------------------------- projection -- */
+const LON0 = -89.95, LAT0 = 42.58, KX = 138, KY = 180;
+const px = lon => (lon - LON0) * KX;
+const py = lat => (LAT0 - lat) * KY;
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+const ring = pts => pts.map((p, i) =>
+  (i ? "L" : "M") + px(p[0]).toFixed(1) + "," + py(p[1]).toFixed(1)).join(" ") + " Z";
+
+/* ------------------------------------------------------------------ data --- */
+const LAKE = [
+  [-87.86,42.58],[-87.86,42.49],[-87.80,42.32],[-87.72,42.10],
+  [-87.64,41.94],[-87.56,41.80],[-87.54,41.76],[-87.24,41.74],[-86.92,41.75],
+  [-86.50,41.76],[-86.16,41.72],[-86.16,42.58]
+];
+
+const COUNTIES = [
+  /* ---------------- KLOT CWA: Illinois ---------------- */
+  {n:"Winnebago", s:"IL", f:"ILC201", hz:"", p:[[-89.42,42.49],[-89.02,42.49],[-89.02,42.15],[-89.42,42.15]]},
+  {n:"Boone", s:"IL", f:"ILC007", hz:"", p:[[-89.02,42.49],[-88.72,42.49],[-88.72,42.15],[-89.02,42.15]]},
+  {n:"McHenry", s:"IL", f:"ILC111", hz:"", p:[[-88.72,42.49],[-88.24,42.49],[-88.24,42.15],[-88.72,42.15]]},
+  {n:"Lake", s:"IL", f:"ILC097", hz:"", p:[[-88.24,42.49],[-87.96,42.41],[-87.86,42.30],[-87.84,42.15],[-88.24,42.15]]},
+  {n:"Ogle", s:"IL", f:"ILC141", hz:"", p:[[-89.62,42.20],[-89.10,42.20],[-89.10,41.90],[-89.62,41.90]]},
+  {n:"DeKalb", s:"IL", f:"ILC037", hz:"", p:[[-89.10,42.20],[-88.60,42.20],[-88.60,41.72],[-89.10,41.72]]},
+  {n:"Kane", s:"IL", f:"ILC089", hz:"", p:[[-88.60,42.15],[-88.24,42.15],[-88.24,41.72],[-88.60,41.72]]},
+  {n:"DuPage", s:"IL", f:"ILC043", hz:"", p:[[-88.24,42.15],[-87.84,42.15],[-87.84,41.72],[-88.24,41.72]]},
+  {n:"Cook", s:"IL", f:"ILC031", hz:"flood",
+   p:[[-87.84,42.15],[-87.70,42.06],[-87.62,41.90],[-87.56,41.80],[-87.54,41.76],[-87.84,41.72]]},
+  {n:"Kendall", s:"IL", f:"ILC093", hz:"", p:[[-88.60,41.72],[-88.24,41.72],[-88.24,41.45],[-88.60,41.45]]},
+  {n:"Will", s:"IL", f:"ILC197", hz:"flood",
+   p:[[-88.24,41.72],[-87.84,41.72],[-87.56,41.56],[-87.54,41.42],[-87.74,41.40],[-88.24,41.40]]},
+  {n:"Grundy", s:"IL", f:"ILC063", hz:"", p:[[-88.60,41.45],[-88.24,41.45],[-88.24,41.15],[-88.60,41.15]]},
+  {n:"LaSalle", s:"IL", f:"ILC099", hz:"", p:[[-89.10,41.60],[-88.60,41.60],[-88.60,41.15],[-89.10,41.15]]},
+  {n:"Lee", s:"IL", f:"ILC103", hz:"", p:[[-89.62,41.90],[-89.10,41.90],[-89.10,41.60],[-89.62,41.60]]},
+  {n:"Livingston", s:"IL", f:"ILC105", hz:"", p:[[-89.10,41.15],[-88.60,41.15],[-88.60,40.80],[-89.10,40.80]]},
+  {n:"Kankakee", s:"IL", f:"ILC091", hz:"flood",
+   p:[[-88.24,41.40],[-87.74,41.40],[-87.54,41.42],[-87.52,41.10],[-88.24,41.10]]},
+  {n:"Iroquois", s:"IL", f:"ILC075", hz:"", p:[[-88.24,41.10],[-87.52,41.10],[-87.52,40.60],[-88.24,40.60]]},
+  /* ---------------- KLOT CWA: northwest Indiana ---------------- */
+  {n:"Lake", s:"IN", f:"INC089", hz:"flood",
+   p:[[-87.54,41.76],[-87.24,41.74],[-87.24,41.40],[-87.54,41.40]]},
+  {n:"Porter", s:"IN", f:"INC127", hz:"tor",
+   p:[[-87.24,41.74],[-86.92,41.75],[-86.92,41.40],[-87.24,41.40]]},
+  {n:"LaPorte", s:"IN", f:"INC091", hz:"svr",
+   p:[[-86.92,41.75],[-86.50,41.76],[-86.50,41.40],[-86.92,41.40]]},
+  {n:"Newton", s:"IN", f:"INC111", hz:"", p:[[-87.54,41.40],[-87.24,41.40],[-87.24,41.05],[-87.54,41.05]]},
+  {n:"Jasper", s:"IN", f:"INC073", hz:"", p:[[-87.24,41.40],[-86.92,41.40],[-86.92,41.05],[-87.24,41.05]]},
+  {n:"Starke", s:"IN", f:"INC149", hz:"", p:[[-86.92,41.40],[-86.62,41.40],[-86.62,41.05],[-86.92,41.05]]},
+  /* ---------------- surrounding counties (context) ---------------- */
+  {n:"Rock", s:"WI", f:"WIC105", out:true, p:[[-89.20,42.58],[-88.62,42.58],[-88.62,42.49],[-89.20,42.49]]},
+  {n:"Walworth", s:"WI", f:"WIC127", out:true, p:[[-88.62,42.58],[-88.10,42.58],[-88.10,42.49],[-88.62,42.49]]},
+  {n:"Kenosha", s:"WI", f:"WIC059", out:true, p:[[-88.10,42.58],[-87.86,42.58],[-87.86,42.49],[-88.10,42.49]]},
+  {n:"Stephenson", s:"IL", f:"ILC177", out:true, p:[[-89.95,42.49],[-89.42,42.49],[-89.42,42.20],[-89.95,42.20]]},
+  {n:"Carroll", s:"IL", f:"ILC015", out:true, p:[[-89.95,42.20],[-89.62,42.20],[-89.62,41.90],[-89.95,41.90]]},
+  {n:"Whiteside", s:"IL", f:"ILC195", out:true, p:[[-89.95,41.90],[-89.62,41.90],[-89.62,41.60],[-89.95,41.60]]},
+  {n:"Bureau", s:"IL", f:"ILC011", out:true, p:[[-89.62,41.60],[-89.10,41.60],[-89.10,41.15],[-89.62,41.15]]},
+  {n:"Putnam", s:"IL", f:"ILC155", out:true, p:[[-89.62,41.15],[-89.10,41.15],[-89.10,40.80],[-89.62,40.80]]},
+  {n:"Marshall", s:"IL", f:"ILC123", out:true, p:[[-89.62,40.80],[-89.10,40.80],[-89.10,40.45],[-89.62,40.45]]},
+  {n:"McLean", s:"IL", f:"ILC113", out:true, p:[[-89.10,40.60],[-88.60,40.60],[-88.60,40.19],[-89.10,40.19]]},
+  {n:"Ford", s:"IL", f:"ILC053", out:true, p:[[-88.60,40.80],[-88.24,40.80],[-88.24,40.45],[-88.60,40.45]]},
+  {n:"Vermilion", s:"IL", f:"ILC183", out:true, p:[[-88.24,40.60],[-87.52,40.60],[-87.52,40.15],[-88.24,40.15]]},
+  {n:"Berrien", s:"MI", f:"MIC021", out:true, p:[[-86.16,42.10],[-85.75,42.10],[-85.75,41.70],[-86.16,41.70]]},
+  {n:"St. Joseph", s:"IN", f:"INC141", out:true, p:[[-86.50,41.76],[-86.16,41.72],[-86.16,41.50],[-86.50,41.50]]},
+  {n:"Marshall", s:"IN", f:"INC099", out:true, p:[[-86.50,41.50],[-86.16,41.50],[-86.16,41.16],[-86.50,41.16]]},
+  {n:"Pulaski", s:"IN", f:"INC131", out:true, p:[[-86.62,41.40],[-86.28,41.35],[-86.28,41.05],[-86.62,41.05]]},
+  {n:"Benton", s:"IN", f:"INC007", out:true, p:[[-87.30,41.05],[-87.05,41.05],[-87.05,40.72],[-87.30,40.72]]},
+  {n:"White", s:"IN", f:"INC181", out:true, p:[[-87.05,41.05],[-86.62,41.05],[-86.62,40.72],[-87.05,40.72]]},
+  {n:"Tippecanoe", s:"IN", f:"INC157", out:true, p:[[-87.05,40.72],[-86.70,40.72],[-86.70,40.35],[-87.05,40.35]]},
+  {n:"Warren", s:"IN", f:"INC171", out:true, p:[[-87.54,41.05],[-87.30,41.05],[-87.30,40.40],[-87.54,40.40]]},
+];
+
+const HAZARDS = [
+  {id:"tor", name:"Tornado Warning", color:"#c62828", list:"rgba(198,40,40,.6)",
+   area:"Porter IN", until:"6:30 PM CST", etn:"0090"},
+  {id:"svr", name:"Severe Thunderstorm Warning", color:"#ff9900", list:"rgba(255,153,0,.6)",
+   area:"La Porte IN", until:"6:45 PM CST", etn:"0008"},
+  {id:"flood", name:"Flood Warning", color:"#00b34a", list:"rgba(0,179,74,.6)",
+   area:"Cook IL, Lake IN, Will, Kankakee", until:"10:45 PM CST", etn:"0004"},
+  {id:"maw", name:"Small Craft Advisory", color:"#2f6f8f", list:"rgba(47,111,143,.6)",
+   area:"LMZ743 / LMZ744 (Lake Michigan)", until:"11:15 PM CST", etn:"0002"},
+  {id:"sps", name:"Special Weather Statement", color:"#e0c000", list:"rgba(224,192,0,.6)",
+   area:"Lake IN, Porter IN", until:"11:00 PM CST", etn:"0011"},
+];
+
+/* ---------------------------------------------------------------- drawing -- */
+const countyG = document.getElementById("countyG");
+const labelG = document.getElementById("labelG");
+let countyNodes = [];
+
+const HWYS = [
+  [[-89.40,42.30],[-88.95,42.24],[-88.30,41.98],[-87.90,41.90],[-87.70,41.88]],
+  [[-88.55,41.58],[-88.20,41.60],[-87.90,41.62],[-87.60,41.72]],
+  [[-87.70,41.88],[-87.90,41.70],[-88.10,41.50],[-88.35,41.28],[-88.60,41.05]],
+  [[-87.54,41.76],[-87.45,41.62],[-87.30,41.50],[-87.06,41.48],[-86.90,41.74]],
+  [[-86.16,41.68],[-86.35,41.60],[-86.55,41.52],[-86.80,41.50],[-87.06,41.48]],
+  [[-88.30,41.98],[-88.30,41.78],[-88.10,41.55]],
+  [[-88.95,42.24],[-89.05,41.90],[-88.90,41.55],[-88.84,41.35]],
+  [[-88.28,42.04],[-88.05,41.96],[-87.80,41.90],[-87.70,41.88]]
+];
+
+function draw(){
+  el("path", {d: ring(LAKE), fill: "var(--water)", stroke: "#84aecb",
+              "stroke-width": ".9", "vector-effect": "non-scaling-stroke"},
+     document.getElementById("lakeG"));
+
+  /* counties: context first, then the KLOT county warning area */
+  countyNodes = [];
+  const ordered = [...COUNTIES].sort((a, b) => (a.out ? 0 : 1) - (b.out ? 0 : 1));
+  ordered.forEach(c => {
+    const node = el("path", {
+      class: "county" + (c.out ? " out" : "") + (c.hz ? " " + c.hz : ""),
+      d: ring(c.p)
+    }, countyG);
+    node.dataset.name = c.n + "|" + c.s;
+    const cx = c.p.reduce((a, p) => a + px(p[0]), 0) / c.p.length;
+    const cy = c.p.reduce((a, p) => a + py(p[1]), 0) / c.p.length;
+    if (c.n === "Lake" && c.s === "IL") { /* keep label clear of the lake */ }
+    const lab = el("text", {class: c.out ? "out-lab" : "cnty-lab",
+                            x: cx.toFixed(1), y: cy.toFixed(1)}, labelG);
+    lab.textContent = c.out ? "" : c.n.toUpperCase();
+    node.addEventListener("click", () => pickCounty(c));
+    node.addEventListener("mouseenter", () => {
+      document.getElementById("hintTxt").textContent = c.n + " County, " + c.s +
+        (c.hz ? " \u2013 active hazard" : "");
+    });
+    node.addEventListener("mouseleave", () => {
+      document.getElementById("hintTxt").textContent = "Click a county for its detailed forecast";
+    });
+    countyNodes.push({node, c, cx, cy});
+  });
+
+  /* a few context county names, put on the map like a real basemap */
+  [["BUREAU", -89.36, 41.38], ["STEPHENSON", -89.68, 42.34], ["FORD", -88.42, 40.62],
+   ["McLEAN", -88.85, 40.40], ["BERRIEN", -85.95, 41.90], ["TIPPECANOE", -86.88, 40.52]
+  ].forEach(([n, lon, lat]) => {
+    const t = el("text", {class: "out-lab", x: px(lon), y: py(lat)}, labelG);
+    t.textContent = n;
+  });
+
+  /* highways */
+  HWYS.forEach(h => el("path", {class: "hwy", d: h.map((p, i) =>
+    (i ? "L" : "M") + px(p[0]).toFixed(1) + "," + py(p[1]).toFixed(1)).join(" ")},
+    document.getElementById("hwyG")));
+
+  /* radar cells near the Indiana storms */
+  [[-87.16, 41.56, 26, "55"], [-87.40, 41.66, 17, "45"], [-86.78, 41.52, 15, "40"]]
+  .forEach(([lon, lat, r, dbz]) => {
+    const g = el("g", {}, document.getElementById("cellG"));
+    el("ellipse", {cx: px(lon), cy: py(lat), rx: r, ry: r * 0.74,
+                   fill: "rgba(0,168,1,.22)", stroke: "rgba(0,168,1,.45)",
+                   "stroke-width": ".8"}, g);
+    el("ellipse", {cx: px(lon), cy: py(lat), rx: r * 0.64, ry: r * 0.46,
+                   fill: "rgba(255,255,0,.26)"}, g);
+    el("ellipse", {cx: px(lon), cy: py(lat), rx: r * 0.34, ry: r * 0.26,
+                   fill: "rgba(255,0,0,.26)"}, g);
+    const t = el("text", {class: "stw", x: px(lon) + r * 0.5, y: py(lat) - r * 0.36}, g);
+    t.textContent = dbz;
+  });
+
+  /* tornado warning polygon over Porter */
+  el("path", {
+    d: "M" + px(-87.24).toFixed(1) + "," + py(41.74).toFixed(1) +
+       " L" + px(-86.92).toFixed(1) + "," + py(41.75).toFixed(1) +
+       " L" + px(-86.92).toFixed(1) + "," + py(41.40).toFixed(1) +
+       " L" + px(-87.24).toFixed(1) + "," + py(41.40).toFixed(1) + " Z",
+    fill: "none", stroke: "#c62828", "stroke-width": 1.8, "stroke-dasharray": "5 3",
+    "vector-effect": "non-scaling-stroke", "pointer-events": "none"
+  }, document.getElementById("cellG"));
+
+  /* cities */
+  const CITIES = [
+    ["Chicago", -87.63, 41.88], ["Rockford", -89.09, 42.27], ["Waukegan", -87.83, 42.36],
+    ["Elgin", -88.28, 42.04], ["Aurora", -88.32, 41.76], ["Joliet", -88.08, 41.53],
+    ["DeKalb", -88.75, 41.93], ["Ottawa", -88.84, 41.35], ["Pontiac", -88.63, 40.88],
+    ["Kankakee", -87.86, 41.12], ["Gary", -87.34, 41.58], ["Valparaiso", -87.06, 41.47],
+    ["Michigan City", -86.90, 41.71], ["South Bend", -86.25, 41.68], ["Knox", -86.62, 41.29],
+    ["Rensselaer", -87.15, 40.94], ["Peru", -89.13, 41.33]
+  ];
+  CITIES.forEach(([n, lon, lat]) => {
+    el("circle", {cx: px(lon), cy: py(lat), r: 1.7, fill: "var(--city)"}, labelG);
+    const t = el("text", {class: "city", x: px(lon) + 4, y: py(lat) + 3.1}, labelG);
+    t.textContent = n;
+  });
+
+  /* AWIPS station ids, shown like the CAVE D2D display */
+  [["LOT", -87.60, 41.86], ["ORD", -87.90, 41.98], ["GYY", -87.50, 41.62],
+   ["RFD", -89.06, 42.24], ["MDW", -87.74, 41.79], ["SBN", -86.22, 41.70]]
+  .forEach(([id, lon, lat]) => {
+    const t = el("text", {class: "stw", x: px(lon), y: py(lat) - 5},
+                 document.getElementById("stnG"));
+    t.textContent = id;
+  });
+}
+
+/* ---------------------------------------------------------------- side UI -- */
+function renderSide(){
+  document.getElementById("hazList").innerHTML = HAZARDS.map(h =>
+    '<div class="hz" data-hz="' + h.id + '">' +
+    '<span class="sw" style="background:' + h.list + '"></span>' +
+    '<div><span class="hzname">' + h.name + '</span>' +
+    '<span class="hzmeta">' + h.area + ' &middot; until ' + h.until +
+    ' &middot; ETN ' + h.etn + '</span></div></div>').join("");
+  document.querySelectorAll(".hz").forEach(d =>
+    d.addEventListener("click", () => {
+      const hz = HAZARDS.find(h => h.id === d.dataset.hz);
+      if (hz.id === "tor"){ zoomTo(-87.08, 41.58, 175); pickCounty(findC("Porter", "IN")); }
+      else if (hz.id === "svr"){ zoomTo(-86.75, 41.57, 190); pickCounty(findC("LaPorte", "IN")); }
+      else if (hz.id === "flood"){ zoomTo(-87.72, 41.62, 250); pickCounty(findC("Cook", "IL")); }
+      else { zoomTo(-87.20, 41.95, 360); }
+      document.getElementById("hintTxt").textContent = hz.name + " \u2013 " + hz.area;
+    }));
+
+  document.getElementById("cRows").innerHTML = COUNTIES.filter(c => !c.out).map(c => {
+    const hz = HAZARDS.find(h => h.id === c.hz);
+    return '<tr data-c="' + c.n + "|" + c.s + '"><td>' + (hz
+      ? '<span class="dot" style="background:' + hz.color + '"></span>' : "") +
+      c.n + '</td><td>' + c.s + '</td><td>' +
+      (hz ? hz.name.replace(" Warning", "") : "None") + '</td></tr>';
+  }).join("");
+  document.querySelectorAll("#cRows tr").forEach(tr =>
+    tr.addEventListener("click", () => {
+      const [n, s] = tr.dataset.c.split("|");
+      const c = findC(n, s);
+      pickCounty(c);
+      const nd = countyNodes.find(x => x.c === c);
+      if (nd) zoomTo(nd.cx, nd.cy, 160);
+    }));
+}
+const findC = (n, s) => COUNTIES.find(c => c.n === n && c.s === s);
+
+document.querySelectorAll(".hdrtabs button").forEach(b =>
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".hdrtabs button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    document.getElementById("sideAll").style.display = b.dataset.st === "all" ? "block" : "none";
+    document.getElementById("sideCounty").style.display = b.dataset.st === "county" ? "block" : "none";
+  }));
+document.getElementById("wwaLink").addEventListener("click", e => {
+  e.preventDefault();
+  zoomTo(-87.50, 41.70, 320);
+  document.getElementById("hintTxt").textContent = "Watches, Warnings & Advisories \u2013 5 active";
+});
+
+/* -------------------------------------------------------------- forecast --- */
+const FC = [["Tonight", "Mostly cloudy, low 27. Wind SW 10 mph."],
+            ["Thursday", "Partly sunny, high 36. Wind NW 8 mph."],
+            ["Thursday Night", "Clear, low 24."],
+            ["Friday", "Sunny, high 39."]];
+
+function pickCounty(c){
+  if (!c) return;
+  countyNodes.forEach(x => x.node.classList.toggle("sel", x.c === c));
+  const hz = HAZARDS.find(h => h.id === c.hz);
+  const zone = c.s === "IL" ? "ILZ0" + (10 + (c.f.charCodeAt(4) % 20))
+                            : "INZ00" + (1 + (c.f.charCodeAt(4) % 8));
+  document.getElementById("fcBox").querySelector("h3").textContent = c.n + " County, " + c.s;
+  document.getElementById("fcBox").querySelector(".sub").textContent =
+    c.f + " \u00b7 KLOT" + (c.out ? " (outside the CWA)" : " \u2014 zone " + zone);
+  const rows = FC.map(([k, v]) =>
+    '<div class="fcrow"><b>' + k + '</b><span style="text-align:right;max-width:66%">' +
+    v + '</span></div>');
+  if (hz) rows.unshift('<div class="fcrow"><b style="color:' + hz.color + '">' + hz.name +
+    '</b><span>until ' + hz.until + '</span></div>');
+  document.getElementById("fcRows").innerHTML = rows.join("");
+  document.getElementById("hintTxt").textContent = c.n + " County, " + c.s + " selected";
+}
+
+/* ----------------------------------------------------------------- zoom ---- */
+const svg = document.getElementById("map");
+const arena = document.getElementById("maparea");
+const FULL = {x: 0, y: 0, w: 660, h: 430};
+let vb = {...FULL};
+
+function apply(){
+  svg.setAttribute("viewBox", [vb.x, vb.y, vb.w, vb.h].join(" "));
+  document.getElementById("viewInfo").textContent =
+    "Zoom " + (FULL.w / vb.w).toFixed(1) + "\u00d7 \u2014 " +
+    (vb.w > 430 ? "Illinois + Northwest Indiana" : vb.w > 230 ? "Northeast Illinois" : "Warning area");
+}
+function clamp(){
+  vb.x = Math.max(-40, Math.min(FULL.w - vb.w + 40, vb.x));
+  vb.y = Math.max(-40, Math.min(FULL.h - vb.h + 40, vb.y));
+}
+function zoomAt(f, cx, cy){
+  cx = cx === undefined ? vb.x + vb.w / 2 : cx;
+  cy = cy === undefined ? vb.y + vb.h / 2 : cy;
+  const w = Math.min(FULL.w, Math.max(55, vb.w / f));
+  const h = w * FULL.h / FULL.w;
+  const fx = (cx - vb.x) / vb.w, fy = (cy - vb.y) / vb.h;
+  vb = {x: cx - fx * w, y: cy - fy * h, w, h};
+  clamp(); apply();
+}
+function zoomTo(cx, cy, w){
+  w = Math.max(55, Math.min(FULL.w, w));
+  const h = w * FULL.h / FULL.w;
+  vb = {x: cx - w / 2, y: cy - h / 2, w, h};
+  clamp(); apply();
+}
+document.getElementById("zin").onclick = () => zoomAt(1.45);
+document.getElementById("zout").onclick = () => zoomAt(1 / 1.45);
+document.getElementById("zreset").onclick = () => { vb = {...FULL}; apply(); };
+document.getElementById("zil").onclick = () => zoomTo(px(-88.35), py(41.82), 330);
+document.getElementById("zin2").onclick = () => zoomTo(px(-87.05), py(41.55), 260);
+
+arena.addEventListener("wheel", e => {
+  e.preventDefault();
+  const r = svg.getBoundingClientRect();
+  const vx = vb.x + ((e.clientX - r.left) / r.width) * vb.w;
+  const vy = vb.y + ((e.clientY - r.top) / r.height) * vb.h;
+  zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, vx, vy);
+}, {passive: false});
+
+let drag = null;
+arena.addEventListener("pointerdown", e => {
+  if (e.target.closest(".zoomctl")) return;
+  drag = {x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y};
+  arena.classList.add("drag");
+  arena.setPointerCapture(e.pointerId);
+});
+arena.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const r = svg.getBoundingClientRect();
+  vb.x = drag.vx - (e.clientX - drag.x) * (vb.w / r.width);
+  vb.y = drag.vy - (e.clientY - drag.y) * (vb.h / r.height);
+  clamp(); apply();
+});
+["pointerup", "pointercancel"].forEach(ev =>
+  arena.addEventListener(ev, () => { drag = null; arena.classList.remove("drag"); }));
+
+/* ------------------------------------------------------------------ misc --- */
+document.getElementById("styleBtn").addEventListener("click", () => {
+  document.body.classList.toggle("cave");
+  const on = document.body.classList.contains("cave");
+  document.getElementById("styleBtn").textContent = on ? "weather.gov view" : "CAVE D2D view";
+  document.getElementById("mapTitle").textContent = on
+    ? "D2D \u2014 KLOT county warning area (AWIPS II CAVE)"
+    : "Click a location below for detailed forecast.";
+});
+
+function clock(){
+  const d = new Date();
+  const iso = d.toISOString();
+  document.getElementById("utcClock").textContent = iso.slice(11, 19) + " UTC";
+  document.getElementById("caveStamp").textContent = "KLOT " + iso.slice(11, 16) + "Z " +
+    iso.slice(5, 10).replace("-", "/") + "/" + iso.slice(2, 4);
+  let h = d.getHours(), ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  document.getElementById("lastUpd").textContent = h + ":" +
+    String(d.getMinutes()).padStart(2, "0") + ":" +
+    String(d.getSeconds()).padStart(2, "0") + " " + ap;
+}
+setInterval(clock, 1000); clock();
+
+draw();
+renderSide();
+apply();
+pickCounty(findC("Porter", "IN"));
+if (location.hash === "#cave") document.getElementById("styleBtn").click();
+</script>
+</body>
+</html>

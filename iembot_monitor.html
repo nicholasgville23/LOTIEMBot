@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IEMBot Monitor | VTEC History | PILs Today</title>
+<style>
+  :root{
+    --bg:#eef1f4; --panel:#f7f8fa; --line:#b9c3cd; --fg:#1d2733; --muted:#6b7684;
+    --blue:#1a5fb4; --link:#0b57a4; --head:#1d3b5d; --ok:#1f8a4c; --live:#c0392b;
+    --row:#ffffff; --rowalt:#f2f6fa; --sel:#fff4c2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:13px}
+  a{color:var(--link)}
+  header{background:linear-gradient(#2a4d75,#1d3b5d);color:#fff;padding:8px 14px;
+         display:flex;align-items:center;gap:14px;border-bottom:1px solid #10263d}
+  header h1{margin:0;font-size:16px;font-weight:600;white-space:nowrap}
+  header h1 span{color:#9fc7f0;font-weight:400}
+  .toplvl{display:flex;gap:2px;margin-left:auto}
+  .toplvl a{color:#cfe1f5;text-decoration:none;padding:5px 12px;font-size:12px;border-radius:3px 3px 0 0}
+  .toplvl a.on{background:var(--bg);color:var(--head);font-weight:600}
+  .subbar{background:#dbe4ee;border-bottom:1px solid var(--line);padding:0 14px;display:flex;gap:2px}
+  .subbar a{color:#2c4a6b;text-decoration:none;padding:6px 14px;font-size:12px}
+  .subbar a.on{background:#fff;font-weight:600;border:1px solid var(--line);border-bottom:none;
+               border-radius:3px 3px 0 0}
+  .shell{display:flex;min-height:calc(100vh - 84px)}
+  aside{width:236px;background:var(--panel);border-right:1px solid var(--line);padding:10px}
+  aside.collapsed{width:34px;padding:10px 4px;overflow:hidden}
+  aside.collapsed .opt{display:none}
+  .opt-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;
+            font-weight:700;color:var(--head);text-transform:uppercase;letter-spacing:.4px;
+            margin:2px 0 8px;cursor:pointer}
+  .opt-head .chev{font-size:14px}
+  aside h4{margin:14px 0 5px;font-size:11px;color:var(--muted);text-transform:uppercase;
+           letter-spacing:.5px;font-weight:700}
+  select,input[type=text],input[type=search]{width:100%;padding:4px 6px;font-size:12px;
+       border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--fg)}
+  input[type=range]{width:100%}
+  .chk{display:flex;align-items:center;gap:6px;font-size:12px;margin:6px 0}
+  .lbl{font-size:11px;color:var(--muted);margin:8px 0 3px}
+  button{font-family:inherit;font-size:12px;padding:4px 9px;border:1px solid #8fa3b8;
+         background:linear-gradient(#fbfcfd,#e6ecf3);border-radius:3px;cursor:pointer;color:#12324f}
+  button:hover{border-color:#5d7fa3}
+  button:disabled{opacity:.45;cursor:default}
+  button.primary{background:linear-gradient(#3b7dc0,#1d5c9e);border-color:#14476f;color:#fff}
+  button.danger{background:linear-gradient(#e0655a,#b8382c);border-color:#8f2a20;color:#fff}
+  .sound-test{width:100%;margin-top:6px}
+  .side-note{font-size:11px;color:var(--muted);line-height:1.45;margin-top:14px;
+             border-top:1px solid var(--line);padding-top:8px}
+  main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .toolbar{background:#e4eaf1;border-bottom:1px solid var(--line);padding:5px 10px;
+           display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+  .toolbar .spacer{flex:1}
+  .pill{font-size:11px;border:1px solid var(--line);background:#fff;color:var(--muted);
+        padding:2px 7px;border-radius:10px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+  .dot.go{background:#2fa14f;box-shadow:0 0 0 2px rgba(47,161,79,.2)}
+  .dot.no{background:#b8b8b8}
+  .status{color:var(--live);font-weight:600;font-size:12px}
+  .status::before{content:"\25CF";margin-right:5px}
+  .view{display:none;flex:1;overflow:auto}
+  .view.on{display:block}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:12.5px}
+  thead th{position:sticky;top:0;background:#d9e2ec;text-align:left;padding:6px 8px;
+           border-bottom:1px solid #a9b8c7;border-right:1px solid #c3cfdb;font-weight:600;
+           color:#17324e;white-space:nowrap;z-index:2}
+  tbody td{padding:5px 8px;border-bottom:1px solid #e6ebf0;vertical-align:top;line-height:1.4}
+  tbody tr:nth-child(even){background:var(--rowalt)}
+  tbody tr.sel{background:var(--sel)}
+  tbody tr:hover{background:#eef6ff}
+  td.time{white-space:nowrap;color:#31475d;font-variant-numeric:tabular-nums}
+  td.author{color:var(--muted);white-space:nowrap}
+  .prod{color:var(--link);text-decoration:underline;cursor:pointer}
+  .prod.tor{color:#b3261e;font-weight:600}
+  .prod.svr{color:#a35c00}
+  .prod.flw{color:#1f7a44}
+  .prod.test{color:#7b3fa0}
+  .tag{display:inline-block;font-size:10px;padding:0 5px;border-radius:3px;color:#fff;
+       background:#5b7ea3;margin-right:5px;vertical-align:1px}
+  .tag.tor{background:#b3261e}.tag.svr{background:#b06a00}.tag.flw{background:#1f7a44}
+  .tag.test{background:#7b3fa0}.tag.nwr{background:#2f6f8f}.tag.eas{background:#8b1d1d}
+  .empty{padding:26px;color:var(--muted);text-align:center}
+  .bar-note{padding:7px 12px;background:#fdf6d8;border-bottom:1px solid #e6d78a;
+            color:#5c4a00;font-size:12px}
+  .two{display:flex;gap:12px;padding:10px 12px;align-items:flex-start;flex-wrap:wrap}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:3px;padding:10px 12px}
+  .panel h3{margin:0 0 8px;font-size:13px;color:var(--head)}
+  .grow{flex:1;min-width:280px}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+  .delrow{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .delrow input[type=text]{width:56px;text-align:center;font-weight:700}
+  .mono{font-family:Consolas,"Courier New",monospace;font-size:11.5px}
+  code{font-family:Consolas,monospace;background:#eef2f6;padding:0 3px;border-radius:2px}
+  .pil-row{cursor:pointer}
+  footer{background:#dbe4ee;border-top:1px solid var(--line);color:#4b5c6e;font-size:11.5px;
+         padding:5px 12px;display:flex;justify-content:space-between;gap:12px}
+  .toast{position:fixed;right:16px;bottom:44px;background:#23384f;color:#fff;padding:8px 14px;
+         border-radius:4px;font-size:12px;opacity:0;transition:opacity .25s;pointer-events:none}
+  .toast.on{opacity:1}
+  @media print{aside,.toolbar,.subbar,.toplvl,.delrow,footer,header .toplvl{display:none}
+    .view{display:block!important}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>IEMBot Monitor <span>&mdash; KLOT / LOTWPS</span></h1>
+  <div class="toplvl">
+    <a href="#monitor" class="on" data-tab="monitor">IEMBot Monitor</a>
+    <a href="#vtec" data-tab="vtec">VTEC History</a>
+    <a href="#pils" data-tab="pils">PILs Today</a>
+  </div>
+</header>
+
+<div class="subbar">
+  <a href="#" class="on" data-room="klot">Chicago/Romeoville &mdash; LOT</a>
+  <a href="#" data-room="lotwps">LOTWPS Distribution</a>
+  <a href="#" data-room="bmh">BMH / NWR WXJ75</a>
+</div>
+
+<div class="shell">
+  <aside id="side">
+    <div class="opt-head" id="optToggle">Options <span class="chev">&lsaquo;</span></div>
+    <div class="opt">
+      <h4>Available Rooms</h4>
+      <select id="roomSel">
+        <option value="klot">Chicago/Romeoville (KLOT)</option>
+        <option value="lotwps">LOTWPS Distribution (LOTWPS)</option>
+        <option value="bmh">BMH / NWR (WXJ75 &middot; KBB58)</option>
+      </select>
+
+      <h4>Audio</h4>
+      <label class="chk"><input type="checkbox" id="audioChk"> Enable Audio Alerts</label>
+      <button class="sound-test" id="testSound">Play Test Sound</button>
+      <div class="lbl">Sound Volume <span id="volOut">60%</span></div>
+      <input type="range" id="vol" min="0" max="100" value="60">
+
+      <h4>Display</h4>
+      <label class="chk"><input type="checkbox" id="utcChk"> Timestamps in UTC</label>
+      <label class="chk"><input type="checkbox" id="autoChk" checked> Auto-scroll new messages</label>
+
+      <h4>Feed Status</h4>
+      <div style="font-size:12px;line-height:1.7">
+        <span class="dot go"></span>iembot_klot<br>
+        <span class="dot go"></span>iembot_lotwps<br>
+        <span class="dot go"></span>iembot_bmh<br>
+        <span class="dot no"></span>iembot_archive
+      </div>
+
+      <div class="side-note">
+        Receiving end of the LOTWPS database. Messages sent from LOTWPS go to BMH,
+        the WWA system, local officials and the public.
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <button id="selBtn">+ Select</button>
+      <button id="printBtn">Print Log</button>
+      <button id="exportBtn">Export to HTML</button>
+      <button id="hideBtn" disabled>Hide Selected</button>
+      <span class="pill" id="hiddenPill">0 hidden</span>
+      <span class="spacer"></span>
+      <span class="status" id="live">LIVE</span>
+      <span class="pill mono" id="clock">--:--:-- UTC</span>
+    </div>
+
+    <!-- ================= MONITOR ================= -->
+    <section class="view on" id="view-monitor">
+      <table>
+        <thead>
+          <tr><th style="width:26px"></th><th style="width:132px">Timestamp &#9662;</th>
+              <th style="width:88px">Author</th><th>Message</th></tr>
+        </thead>
+        <tbody id="msgRows"></tbody>
+      </table>
+      <div class="empty" id="msgEmpty" style="display:none">No visible messages. Restore hidden
+        messages or wait for the next product.</div>
+    </section>
+
+    <!-- ================= VTEC HISTORY ================= -->
+    <section class="view" id="view-vtec">
+      <div class="bar-note">
+        <b>VTEC History.</b> Select a message with the radio button, or click it by number,
+        then type the number and press <b>Delete</b> to remove the message from the history.
+      </div>
+      <div class="two">
+        <div class="panel grow">
+          <h3>Delete a message by number</h3>
+          <div class="delrow">
+            <span>Message number:</span>
+            <input type="text" id="delNum" maxlength="4" placeholder="#">
+            <button class="danger" id="delBtn">Delete</button>
+            <button id="delSelBtn" disabled>Delete Selected</button>
+            <button id="restoreBtn">Restore All</button>
+            <span class="hint" id="vtecCount"></span>
+          </div>
+          <div class="hint">Keyboard tip: press <code>Delete</code> or <code>Backspace</code> after
+            you type a number. The list renumbers itself after each delete.</div>
+        </div>
+        <div class="panel" style="min-width:300px">
+          <h3>Selected message</h3>
+          <div id="vtecDetail" class="mono" style="color:#6b7684">Nothing selected.</div>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th style="width:34px">#</th><th style="width:26px"></th>
+          <th style="width:120px">Received (UTC)</th><th style="width:56px">Prod</th>
+          <th style="width:56px">Action</th><th style="width:150px">VTEC string</th>
+          <th>Message</th><th style="width:74px"></th></tr></thead>
+        <tbody id="vtecRows"></tbody>
+      </table>
+    </section>
+
+    <!-- ================= PILs TODAY ================= -->
+    <section class="view" id="view-pils">
+      <div class="toolbar" style="border-top:none">
+        <input type="search" id="pilSearch" placeholder="Search PILs: AFDLOT, ZFPLOT, CLILOT ..."
+               style="width:320px">
+        <button data-pil="AFDLOT">AFDLOT</button>
+        <button data-pil="ZFPLOT">ZFPLOT</button>
+        <button data-pil="CLILOT">CLILOT</button>
+        <button data-pil="SPSLOT">SPSLOT</button>
+        <button id="pilClear">Clear</button>
+        <span class="spacer"></span>
+        <span class="pill" id="pilCount"></span>
+      </div>
+      <table>
+        <thead><tr><th style="width:96px">PIL</th><th>Product name</th><th style="width:96px">Type</th>
+          <th style="width:80px">Count today</th><th style="width:150px">Latest (UTC)</th>
+          <th style="width:90px">Office</th></tr></thead>
+        <tbody id="pilRows"></tbody>
+      </table>
+      <div class="empty" id="pilEmpty" style="display:none">No PIL matches this search.</div>
+      <div class="hint" style="padding:8px 12px 14px">
+        PIL = product identification letters. <b>AFDLOT</b> is the Area Forecast Discussion,
+        <b>ZFPLOT</b> the Zone Forecast Product, <b>CLILOT</b> the Climate Report for Chicago/Romeoville.
+        Click a PIL to open its newest message in the monitor.
+      </div>
+    </section>
+
+    <footer>
+      <span>LOTIEM &mdash; receiving side of the LOTWPS database &middot; Chicago/Romeoville, IL (KLOT)</span>
+      <span id="footClock"></span>
+    </footer>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ------------------------------------------------------------------ data --- */
+const MIN = 60000;
+
+function ts(offsetMin){
+  return new Date(Date.now() - offsetMin * MIN);
+}
+function stamp(d){
+  const utc = document.getElementById("utcChk").checked;
+  if (utc){
+    return d.toISOString().slice(5,10).replace("-","/") + " " +
+           d.toISOString().slice(11,16) + "Z";
+  }
+  let h = d.getHours(), ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return (d.getMonth()+1).toString().padStart(2,"0") + "/" +
+         d.getDate().toString().padStart(2,"0") + " " + h + ":" +
+         d.getMinutes().toString().padStart(2,"0") + " " + ap;
+}
+
+const MSGS = [
+  {m:4,  cls:"flw", tag:"FFW", feed:"klot",
+   text:'LOT issues <a class="prod flw">Flash Flood Warning</a> for Cook, Will [IL] until Dec 09, 8:45 PM CST [rain: 2.50 IN]'},
+  {m:8,  cls:"svr", tag:"SVR", feed:"klot",
+   text:'LOT issues <a class="prod svr">Severe Thunderstorm Warning</a> for Porter [IN] until Dec 09, 7:45 PM CST [wind: 60 MPH, hail: 0.00 IN] for Lake, Porter IN'},
+  {m:9,  cls:"tor", tag:"TOR", feed:"klot",
+   text:'LOT issues <a class="prod tor">Tornado Warning</a> for Lake [IN] until Dec 09, 7:30 PM CST. RADAR INDICATED rotation 2 miles south of Gary.'},
+  {m:13, cls:"nwr", tag:"NWR", feed:"bmh",
+   text:'BMH: SAME/EAS relay on WXJ75 162.400 and KBB58 162.425, SAME 015089, 1050 Hz 9 s, voice 3, EOM x3. Play count 2.'},
+  {m:21, cls:"", tag:"SPS", feed:"klot",
+   text:'LOT issues <a class="prod">Special Weather Statement</a> for Lake IN, Porter IN: strong thunderstorm 8 miles west of Valparaiso moving east at 40 MPH [wind: 45 MPH]'},
+  {m:30, cls:"flw", tag:"FLO", feed:"klot",
+   text:'LOT cancels <a class="prod flw">Flood Warning</a> for Kankakee [IL]'},
+  {m:33, cls:"flw", tag:"FLW", feed:"klot",
+   text:'LOT issues <a class="prod flw">Areal Flood Warning</a> for Will, Kankakee [IL] until Dec 10, 12:00 PM CST. Rainfall 3 to 5 inches since Dec 07.'},
+  {m:44, cls:"", tag:"AFD", feed:"klot",
+   text:'<a class="prod" data-pil="AFDLOT">AFDLOT</a> Area Forecast Discussion issued Dec 09, 3:30 PM CST. Shortwave exits west; lake-effect band develops across the Indiana counties overnight.'},
+  {m:52, cls:"", tag:"ZFP", feed:"klot",
+   text:'<a class="prod" data-pil="ZFPLOT">ZFPLOT</a> Zone Forecast Product issued Dec 09, 3:05 PM CST for 18 Illinois and 8 Indiana zones.'},
+  {m:61, cls:"", tag:"ADV", feed:"klot",
+   text:'LOT issues <a class="prod">Wind Advisory</a> for Northern Illinois and Northwest Indiana until Dec 09, 9:00 PM CST [wind: 45 MPH]'},
+  {m:75, cls:"", tag:"CLI", feed:"klot",
+   text:'<a class="prod" data-pil="CLILOT">CLILOT</a> Climate Report issued Dec 09, 2:30 PM CST. High 34, low 27, precipitation 0.42 IN.'},
+  {m:88, cls:"", tag:"HWO", feed:"lotwps",
+   text:'<a class="prod" data-pil="HWOLOT">HWOLOT</a> Hazardous Weather Outlook for North Central Illinois and Northwest Indiana: spotter activation possible this evening.'},
+  {m:96, cls:"", tag:"LSR", feed:"lotwps",
+   text:'Spotter report, Porter County: 1.75 inch hail at 6:05 PM CST near Valparaiso (LOTWPS relay)'},
+  {m:120,cls:"test",tag:"RWT",feed:"bmh",
+   text:'LOT issues <a class="prod test">Required Weekly Test</a> (RWT) on WXJ75 and KBB58. This is a test of the NOAA Weather Radio warning system. Wednesday and Thursday only.'},
+];
+
+const QUEUE = [
+  {cls:"", tag:"NOW", text:'<a class="prod" data-pil="NOWLOT">NOWLOT</a> Short Term Forecast issued. Thunderstorms along the Porter and La Porte county line weaken by 8:15 PM CST.'},
+  {cls:"svr", tag:"SVS", text:'LOT issues <a class="prod svr">Severe Weather Statement</a> for the earlier Severe Thunderstorm Warning, Porter IN. Storm below severe limits, CON...EXPIRE.'},
+  {cls:"nwr", tag:"EAS", text:'BMH: <b>BROADCAST EAS REQUESTED</b> relay. SAME 015089-018127, Tornado Warning, WXJ75 and KBB58, interrupt mode, test off.'},
+  {cls:"", tag:"LSR", text:'Local Storm Report (LSRLOT): 1.00 inch hail 3 miles northwest of Valparaiso, Porter [IN], 6:22 PM CST, public report.'},
+  {cls:"flw", tag:"FFW", text:'LOT issues <a class="prod flw">Flash Flood Warning</a> for Grundy [IL] until Dec 09, 9:15 PM CST [rain: 1.80 IN]'},
+];
+
+const VTEC = [
+  {t:  2, prod:"TOR", cls:"tor", act:"NEW", co:"Lake IN", ugc:"INZ001",
+   vtec:"/O.NEW.KLOT.TO.W.0090.260209T2330Z-260210T0045Z/",
+   txt:"LOT issues Tornado Warning for Lake [IN] until 7:30 PM CST. RADAR INDICATED."},
+  {t: 10, prod:"SVR", cls:"svr", act:"NEW", co:"Porter IN", ugc:"INZ002",
+   vtec:"/O.NEW.KLOT.SV.W.0008.260209T2325Z-260210T0045Z/",
+   txt:"LOT issues Severe Thunderstorm Warning for Porter [IN] until 7:45 PM CST [wind: 60 MPH]"},
+  {t: 18, prod:"SVR", cls:"svr", act:"CON", co:"Porter IN", ugc:"INZ002",
+   vtec:"/O.CON.KLOT.SV.W.0008.260209T2312Z-260210T0000Z/",
+   txt:"LOT continues Severe Thunderstorm Warning for Porter [IN] until 8:00 PM CST."},
+  {t: 24, prod:"FFW", cls:"flw", act:"NEW", co:"Cook IL, Will IL", ugc:"ILC031-ILC197",
+   vtec:"/O.NEW.KLOT.FF.W.0004.260209T2258Z-260210T0345Z/",
+   txt:"LOT issues Flash Flood Warning for Cook, Will [IL] until 8:45 PM CST [rain: 2.50 IN]"},
+  {t: 31, prod:"FLW", cls:"flw", act:"CAN", co:"Kankakee IL", ugc:"ILC091",
+   vtec:"/O.CAN.KLOT.FL.W.0006.260209T2230Z-260211T1200Z/",
+   txt:"LOT cancels Flood Warning for Kankakee [IL]."},
+  {t: 38, prod:"FLW", cls:"flw", act:"NEW", co:"Will IL, Kankakee IL", ugc:"ILC197-ILC091",
+   vtec:"/O.NEW.KLOT.FL.W.0006.260209T2220Z-260210T1200Z/",
+   txt:"LOT issues Areal Flood Warning for Will, Kankakee [IL] until Dec 10, 12:00 PM CST."},
+  {t: 47, prod:"SPS", cls:"", act:"NEW", co:"Lake IN, Porter IN", ugc:"INZ001-002",
+   vtec:"/O.NEW.KLOT.SV.A.0011.260209T2150Z-260209T2300Z/",
+   txt:"LOT issues Special Weather Statement for Lake IN, Porter IN [wind: 45 MPH]"},
+  {t: 55, prod:"MAW", cls:"", act:"NEW", co:"Lake Michigan", ugc:"LMZ743-744",
+   vtec:"/O.NEW.KLOT.MA.W.0002.260209T2145Z-260209T2315Z/",
+   txt:"LOT issues Small Craft Advisory for Illinois waters of Lake Michigan and the Indiana nearshore."},
+  {t:120, prod:"RWT", cls:"test", act:"NEW", co:"NWR stations", ugc:"WXJ75-KBB58",
+   vtec:"/O.NEW.KLOT.RW.Y.0090.260209T1100Z-260209T1120Z/",
+   txt:"LOT issues Required Weekly Test (RWT) on WXJ75 and KBB58."},
+];
+
+const PILS = [
+  {pil:"AFDLOT", name:"Area Forecast Discussion",     type:"Discussion",  count:3, office:"KLOT"},
+  {pil:"ZFPLOT", name:"Zone Forecast Product",        type:"Forecast",    count:5, office:"KLOT"},
+  {pil:"CLILOT", name:"Climate Report",               type:"Climate",     count:2, office:"KLOT"},
+  {pil:"HWOLOT", name:"Hazardous Weather Outlook",    type:"Outlook",     count:2, office:"KLOT"},
+  {pil:"SPSLOT", name:"Special Weather Statement",    type:"Statement",   count:3, office:"KLOT"},
+  {pil:"NOWLOT", name:"Short Term Forecast",          type:"Forecast",    count:4, office:"KLOT"},
+  {pil:"RWRLOT", name:"Regional Weather Roundup",     type:"Observation", count:2, office:"KLOT"},
+  {pil:"LSRLOT", name:"Local Storm Report",           type:"Observation", count:7, office:"KLOT"},
+  {pil:"FZULOT", name:"Freeze Warning",               type:"Alert",       count:0, office:"KLOT"},
+  {pil:"TSTMAW", name:"Small Craft Advisory",         type:"Marine",      count:1, office:"KLOT"},
+  {pil:"RWRGRR", name:"Regional Weather Roundup",     type:"Observation", count:1, office:"KGRR"},
+  {pil:"AFDGRR", name:"Area Forecast Discussion",     type:"Discussion",  count:1, office:"KGRR"},
+  {pil:"ZFPLMK", name:"Zone Forecast Product",        type:"Forecast",    count:2, office:"KLOT/ILM"},
+];
+
+/* --------------------------------------------------------------- state ---- */
+let hidden = 0;
+const hiddenKeys = new Set();
+let selected = new Set();
+let vtecRemoved = new Set();
+let vtecSelected = null;
+
+/* ----------------------------------------------------------- rendering ---- */
+const $ = id => document.getElementById(id);
+
+function visibleFeed(feed){ return feed === currentRoom || currentRoom === "lotwps" && feed !== "bmh"; }
+let currentRoom = "klot";
+
+function renderMsgs(){
+  const tb = $("msgRows");
+  tb.innerHTML = "";
+  let shown = 0;
+  MSGS.forEach((m, i) => {
+    const key = i;
+    if (hiddenKeys.has(key)) return;
+    if (!feedShow(m.feed)) return;
+    shown++;
+    const d = ts(m.m + (m.addedMin || 0));
+    const tr = document.createElement("tr");
+    tr.dataset.key = key;
+    if (selected.has(key)) tr.className = "sel";
+    tr.innerHTML =
+      '<td><input type="checkbox" ' + (selected.has(key) ? "checked" : "") + '></td>' +
+      '<td class="time">' + stamp(d) + '</td>' +
+      '<td class="author">iembot</td>' +
+      '<td><span class="tag ' + m.cls + '">' + m.tag + '</span>' + m.text + '</td>';
+    const cb = tr.querySelector("input");
+    cb.addEventListener("change", ev => {
+      if (ev.target.checked) selected.add(key); else selected.delete(key);
+      tr.classList.toggle("sel", ev.target.checked);
+      $("hideBtn").disabled = selected.size === 0;
+    });
+    tr.addEventListener("click", ev => {
+      if (ev.target.tagName === "INPUT" || ev.target.tagName === "A") return;
+      cb.checked = !cb.checked;
+      cb.dispatchEvent(new Event("change"));
+    });
+    tb.appendChild(tr);
+  });
+  $("msgEmpty").style.display = shown ? "none" : "block";
+  $("hiddenPill").textContent = hidden + " hidden";
+}
+
+function feedShow(feed){
+  if (currentRoom === "klot") return feed === "klot";
+  if (currentRoom === "lotwps") return feed === "klot" || feed === "lotwps" || feed === "bmh";
+  return feed === "bmh" || feed === "lotwps";
+}
+
+function renderVtec(){
+  const tb = $("vtecRows");
+  tb.innerHTML = "";
+  let n = 0;
+  VTEC.forEach((v, i) => {
+    if (vtecRemoved.has(i)) return;
+    n++;
+    const num = n;
+    const d = ts(v.t);
+    const tr = document.createElement("tr");
+    if (vtecSelected === num) tr.className = "sel";
+    tr.innerHTML =
+      '<td class="mono" style="font-weight:700">' + num + '</td>' +
+      '<td><input type="radio" name="vsel" ' + (vtecSelected === num ? "checked" : "") + '></td>' +
+      '<td class="time">' + stamp(d) + '</td>' +
+      '<td><span class="tag ' + v.cls + '">' + v.prod + '</span></td>' +
+      '<td>' + v.act + '</td>' +
+      '<td class="mono" style="color:#0b57a4">' + v.vtec + '</td>' +
+      '<td>' + v.txt + '</td>' +
+      '<td><button data-del="' + num + '">Delete</button></td>';
+    tr.addEventListener("click", ev => {
+      if (ev.target.tagName === "BUTTON" || ev.target.tagName === "INPUT") return;
+      vtecSelected = num; renderVtec();
+    });
+    tr.querySelector('input[type=radio]').addEventListener("change", () => {
+      vtecSelected = num; renderVtec();
+    });
+    tr.querySelector("[data-del]").addEventListener("click", () => removeVtec(num));
+    tb.appendChild(tr);
+  });
+  $("vtecCount").textContent = n + " of " + VTEC.length + " messages in history";
+  $("delSelBtn").disabled = vtecSelected === null;
+  const cur = currentVtecByNumber(vtecSelected);
+  $("vtecDetail").innerHTML = cur
+    ? '<div style="color:#17324e"><b>#' + vtecSelected + " &middot; " + cur.prod + " " + cur.act + '</b></div>' +
+      '<div style="margin:4px 0 6px">' + cur.vtec + '</div>' +
+      '<div style="color:#31475d;font-family:Segoe UI,Arial;font-size:12.5px">' + cur.txt + '</div>' +
+      '<div style="color:#6b7684;font-size:11.5px;margin-top:6px">UGC ' + cur.ugc +
+      ' &middot; ' + cur.co + ' &middot; received ' + stamp(ts(cur.t)) + '</div>'
+    : '<span style="color:#6b7684">Nothing selected. Click a row to select a message.</span>';
+}
+
+function currentVtecByNumber(num){
+  if (!num) return null;
+  let n = 0, out = null;
+  VTEC.forEach((v, i) => {
+    if (vtecRemoved.has(i)) return;
+    n++;
+    if (n === num) out = v;
+  });
+  return out;
+}
+function vtecIndexOfNumber(num){
+  let n = 0;
+  for (let i = 0; i < VTEC.length; i++){
+    if (vtecRemoved.has(i)) continue;
+    n++;
+    if (n === num) return i;
+  }
+  return -1;
+}
+function removeVtec(num){
+  const idx = vtecIndexOfNumber(num);
+  if (idx < 0){ toast("No message number " + num + " in the history."); return; }
+  vtecRemoved.add(idx);
+  if (vtecSelected === num) vtecSelected = null;
+  if (vtecSelected && vtecSelected > num) vtecSelected--;
+  renderVtec();
+  toast("Deleted VTEC message #" + num + " (" + VTEC[idx].prod + " " + VTEC[idx].co + ")");
+}
+function restoreVtec(){ vtecRemoved.clear(); vtecSelected = null; renderVtec(); toast("All VTEC messages restored."); }
+
+function latestForPil(pil){
+  const hit = MSGS.find(m => (m.text || "").includes('data-pil="' + pil + '"'));
+  if (hit) return ts(hit.m);
+  return ts(45 + (pil.charCodeAt(2) % 40));
+}
+function renderPils(){
+  const q = $("pilSearch").value.trim().toUpperCase();
+  const tb = $("pilRows");
+  tb.innerHTML = "";
+  const rows = PILS.filter(p => !q || p.pil.includes(q) || p.name.toUpperCase().includes(q));
+  rows.forEach(p => {
+    const tr = document.createElement("tr");
+    tr.className = "pil-row";
+    tr.innerHTML =
+      '<td class="mono" style="font-weight:700;color:#0b57a4">' + p.pil + '</td>' +
+      '<td>' + p.name + '</td>' +
+      '<td>' + p.type + '</td>' +
+      '<td>' + p.count + '</td>' +
+      '<td class="time">' + (p.count ? stamp(latestForPil(p.pil)) : "&mdash;") + '</td>' +
+      '<td class="mono">' + p.office + '</td>';
+    tr.addEventListener("click", () => {
+      $("pilSearch").value = p.pil;
+      renderPils();
+      showTab("monitor");
+      toast(p.pil + " &mdash; " + p.name + " (" + p.count + " today)");
+    });
+    tb.appendChild(tr);
+  });
+  $("pilEmpty").style.display = rows.length ? "none" : "block";
+  $("pilCount").textContent = rows.length + " PILs";
+}
+
+function toast(msg){
+  const t = $("toast");
+  t.innerHTML = msg;
+  t.classList.add("on");
+  clearTimeout(toast._h);
+  toast._h = setTimeout(() => t.classList.remove("on"), 2600);
+}
+
+/* ---------------------------------------------------------------- tabs ---- */
+function showTab(name){
+  document.querySelectorAll(".toplvl a").forEach(a =>
+    a.classList.toggle("on", a.dataset.tab === name));
+  ["monitor","vtec","pils"].forEach(k =>
+    $("view-" + k).classList.toggle("on", k === name));
+  const bar = document.querySelector(".toolbar");
+  bar.style.display = name === "monitor" ? "flex" : "none";
+}
+document.querySelectorAll(".toplvl a").forEach(a =>
+  a.addEventListener("click", ev => { ev.preventDefault(); showTab(a.dataset.tab); }));
+
+document.querySelectorAll(".subbar a").forEach(a =>
+  a.addEventListener("click", ev => {
+    ev.preventDefault();
+    document.querySelectorAll(".subbar a").forEach(x => x.classList.remove("on"));
+    a.classList.add("on");
+    currentRoom = a.dataset.room;
+    $("roomSel").value = currentRoom;
+    selected.clear(); $("hideBtn").disabled = true;
+    renderMsgs();
+    toast("Room: " + a.textContent.trim());
+  }));
+
+$("roomSel").addEventListener("change", e => {
+  document.querySelectorAll(".subbar a").forEach(x =>
+    x.classList.toggle("on", x.dataset.room === e.target.value));
+  currentRoom = e.target.value;
+  renderMsgs();
+});
+
+/* ------------------------------------------------------------- toolbar ---- */
+$("selBtn").addEventListener("click", () => {
+  const rows = [...$("msgRows").children];
+  const all = rows.length && rows.every(r => selected.has(+r.dataset.key));
+  selected.clear();
+  if (!all) rows.forEach(r => selected.add(+r.dataset.key));
+  $("hideBtn").disabled = selected.size === 0;
+  renderMsgs();
+  toast(all ? "Selection cleared." : selected.size + " messages selected.");
+});
+$("hideBtn").addEventListener("click", () => {
+  selected.forEach(k => hiddenKeys.add(k));
+  hidden += selected.size;
+  const n = selected.size;
+  selected.clear();
+  $("hideBtn").disabled = true;
+  renderMsgs();
+  toast(n + " messages hidden.");
+});
+$("printBtn").addEventListener("click", () => window.print());
+$("exportBtn").addEventListener("click", () => {
+  const rows = [...$("msgRows").children].map(r =>
+    "<tr>" + [...r.cells].slice(1).map(c => "<td>" + c.innerHTML + "</td>").join("") + "</tr>").join("\n");
+  const html = "<!DOCTYPE html><meta charset='utf-8'><title>LOTIEM Log</title>" +
+    "<style>body{font:13px Arial}td{border-bottom:1px solid #ddd;padding:4px 6px}</style>" +
+    "<h2>LOTIEM IEMBot log &mdash; Chicago/Romeoville (KLOT)</h2>" +
+    "<table>" + rows + "</table>";
+  const url = URL.createObjectURL(new Blob([html], {type:"text/html"}));
+  const a = document.createElement("a");
+  a.href = url; a.download = "lotiem-log.html"; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast("Log exported as lotiem-log.html");
+});
+
+/* --------------------------------------------------------------- audio ---- */
+let ac = null;
+function beep(){
+  if (!$("audioChk").checked) return;
+  const vol = +$("vol").value / 100;
+  if (!vol) return;
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  const start = ac.currentTime;
+  [0, 0.28, 0.56].forEach((off, i) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine";
+    o.frequency.value = i % 2 ? 960 : 853;
+    g.gain.setValueAtTime(0, start + off);
+    g.gain.linearRampToValueAtTime(vol * 0.22, start + off + 0.02);
+    g.gain.linearRampToValueAtTime(0, start + off + 0.22);
+    o.connect(g).connect(ac.destination);
+    o.start(start + off); o.stop(start + off + 0.24);
+  });
+  toast("NWR double tone (853 / 960 Hz)");
+}
+$("testSound").addEventListener("click", () => {
+  const was = $("audioChk").checked;
+  $("audioChk").checked = true;
+  beep();
+  $("audioChk").checked = was;
+});
+$("vol").addEventListener("input", e => $("volOut").textContent = e.target.value + "%");
+
+/* ------------------------------------------------------- vtec controls ---- */
+$("delBtn").addEventListener("click", () => {
+  const v = parseInt($("delNum").value.replace(/\D/g, ""), 10);
+  if (!v){ toast("Type a message number first."); return; }
+  removeVtec(v);
+  $("delNum").value = "";
+});
+$("delNum").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === "Delete" || e.key === "Backspace"){
+    if (e.key !== "Enter") e.preventDefault();
+    $("delBtn").click();
+  }
+});
+$("delSelBtn").addEventListener("click", () => {
+  if (vtecSelected) { removeVtec(vtecSelected); $("delNum").value = ""; }
+});
+$("restoreBtn").addEventListener("click", restoreVtec);
+
+/* ---------------------------------------------------------- PIL search ---- */
+$("pilSearch").addEventListener("input", renderPils);
+document.querySelectorAll("[data-pil]").forEach(b =>
+  b.addEventListener("click", () => {
+    if (!b.classList.contains("prod")) $("pilSearch").value = b.dataset.pil;
+    renderPils();
+  }));
+$("pilClear").addEventListener("click", () => { $("pilSearch").value = ""; renderPils(); });
+
+/* --------------------------------------------------------------- clock ---- */
+function clock(){
+  const s = new Date().toISOString().replace("T"," ").slice(0,19) + " UTC";
+  $("clock").textContent = s;
+  $("footClock").textContent = s;
+}
+setInterval(clock, 1000); clock();
+
+/* ------------------------------------------------------------- live feed --- */
+let qi = 0;
+setInterval(() => {
+  if (qi >= QUEUE.length) return;
+  const q = QUEUE[qi++];
+  MSGS.unshift({m:0, addedMin:0, cls:q.cls, tag:q.tag, feed:currentRoom === "bmh" ? "bmh" : "lotwps", text:q.text});
+  selected.clear(); $("hideBtn").disabled = true;
+  renderMsgs();
+  if ($("autoChk").checked) document.querySelector("main .view.on").scrollTop = 0;
+  beep();
+  toast("New: " + q.tag + " &mdash; " + q.text.replace(/<[^>]+>/g, "").slice(0, 46) + "...");
+}, 12000);
+
+/* ---------------------------------------------------------------- init ---- */
+$("optToggle").addEventListener("click", () => {
+  const s = $("side");
+  s.classList.toggle("collapsed");
+  $("optToggle").querySelector(".chev").textContent = s.classList.contains("collapsed") ? "&rsaquo;" : "&lsaquo;";
+});
+$("utcChk").addEventListener("change", () => { renderMsgs(); renderVtec(); renderPils(); });
+
+renderMsgs(); renderVtec(); renderPils();
+if (location.hash === "#vtec" || location.hash === "#pils") showTab(location.hash.slice(1));
+</script>
+</body>
+</html>

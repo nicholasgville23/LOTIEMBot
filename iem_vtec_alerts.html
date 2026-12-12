@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IEM VTEC Tests and Alerts | KLOT Chicago/Romeoville</title>
+<style>
+  :root{--bg:#eef1f5;--fg:#1d2733;--muted:#6b7684;--blue:#1a5fb4;--head:#17324e;
+        --line:#b9c3cd;--panel:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:13px;
+       background:var(--bg);color:var(--fg)}
+  header{background:linear-gradient(#2a4d75,#1d3b5d);color:#fff;padding:9px 16px;
+         display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{margin:0;font-size:17px;font-weight:600}
+  header .sub{font-size:12px;color:#bcd3ea}
+  nav.tabs{background:#123252;display:flex;gap:2px;padding:0 12px}
+  nav.tabs a{color:#bcd3ea;padding:7px 14px;font-size:12.5px;text-decoration:none}
+  nav.tabs a.on{background:#eef1f5;color:#17324e;font-weight:600;border-radius:4px 4px 0 0}
+  .wrap{padding:12px 16px 24px}
+  .note{background:#fdf6d8;border:1px solid #e6d78a;border-radius:4px;padding:7px 11px;
+        font-size:12px;color:#5c4a00;margin-bottom:10px;line-height:1.5}
+  .filters{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+  select,input{padding:4px 7px;border:1px solid var(--line);border-radius:3px;font-size:12.5px;
+               background:#fff;color:var(--fg)}
+  button{padding:4px 10px;border:1px solid #8fa3b8;border-radius:3px;cursor:pointer;
+         background:linear-gradient(#fbfcfd,#e6ecf3);color:#12324f;font-size:12.5px;
+         font-family:inherit}
+  button:hover{border-color:#5d7fa3}
+  button.go{background:linear-gradient(#3b7dc0,#1d5c9e);border-color:#14476f;color:#fff}
+  table{width:100%;border-collapse:collapse;background:var(--panel);font-size:12.5px;
+        box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  thead th{background:#d9e2ec;text-align:left;padding:6px 8px;border-bottom:1px solid #a9b8c7;
+           color:#17324e;white-space:nowrap;font-weight:600}
+  tbody td{padding:5px 8px;border-bottom:1px solid #e6ebf0;vertical-align:top;line-height:1.4}
+  tbody tr:hover{background:#eef6ff;cursor:pointer}
+  tbody tr.sel{background:#fff2c0}
+  .pill{display:inline-block;border-radius:3px;color:#fff;font-size:10.5px;padding:1px 6px;
+        font-weight:700;letter-spacing:.2px}
+  .NEW{background:#c0392b}.CON{background:#d98324}.EXP{background:#7f8c8d}.CAN{background:#34495e}
+  .TEST{background:#8e44ad}.TOR{background:#b3261e}.SVR{background:#c97a00}
+  .FFW{background:#8b0000}.FLW{background:#1f7a44}.SPS{background:#a08a12}
+  .MAW{background:#2f6f8f}.RWT{background:#7b3fa0}
+  .mono{font-family:Consolas,"Courier New",monospace}
+  .grid{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .bpanel{flex:1;min-width:420px;background:#fff;border:1px solid var(--line);border-radius:3px}
+  .bpanel .head{background:#e4eaf1;border-bottom:1px solid var(--line);padding:6px 10px;
+                display:flex;gap:8px;align-items:center;font-size:12px}
+  .bpanel .head b{color:#17324e}
+  .bpanel .spacer{flex:1}
+  pre.bulletin{margin:0;padding:12px 14px;font-family:Consolas,"Courier New",monospace;
+               font-size:12px;line-height:1.5;white-space:pre-wrap;color:#16202b;
+               max-height:560px;overflow:auto;background:#fdfefe}
+  pre.bulletin .hl{background:#fff2b8}
+  pre.bulletin .bul{background:#ffd9d4;font-weight:700}
+  .eas{background:#0f2d1c;color:#d6f5df;font-family:Consolas,monospace;font-size:12px;
+       padding:10px 14px;line-height:1.55;border-top:2px solid #1f7a44}
+  .eas b{color:#8ff0ac}
+  .side{width:262px;min-width:240px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:3px;padding:9px 11px;
+        margin-bottom:10px}
+  .card h3{margin:0 0 6px;font-size:12px;color:var(--head);text-transform:uppercase;
+           letter-spacing:.4px}
+  .card p{margin:4px 0;font-size:12px;color:#3b4d61;line-height:1.45}
+  .raw{background:#f2f5f8;border:1px solid var(--line);padding:6px 8px;border-radius:3px;
+       font-size:11px;word-break:break-all;color:#0b57a4}
+  footer{color:var(--muted);font-size:11.5px;padding:12px 16px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>IEM VTEC Tests and Alerts</h1>
+  <div class="sub">Valid Event Code (VTEC) browser &middot; KLOT &mdash; National Weather Service
+    Chicago/Romeoville IL &middot; northwest Indiana</div>
+</header>
+
+<nav class="tabs">
+  <a href="#current" class="on" data-tab="current">Current / Recent Events</a>
+  <a href="#tests" data-tab="tests">VTEC Test Suite (RWT / RMT)</a>
+  <a href="#bulletin" data-tab="bulletin">Bulletin Text</a>
+</nav>
+
+<div class="wrap">
+  <div class="note">
+    VTEC string format: <span class="mono">/O.NEW.KLOT.SV.W.0008.260209T2330Z-260210T0045Z/</span>
+    &mdash; O = Operational, NEW = action, KLOT = WFO, SV.W = phenomena.significance,
+    ETN, valid times in UTC. Click a row to open its full bulletin with the EAS block.
+  </div>
+
+  <div class="grid">
+    <div class="bpanel" id="listPanel">
+      <div class="filters" style="padding:8px 10px 0">
+        <select id="fPhen">
+          <option value="">All phenomena</option>
+          <option value="TO">TO &mdash; Tornado</option>
+          <option value="SV">SV &mdash; Severe Thunderstorm</option>
+          <option value="FF">FF &mdash; Flash Flood</option>
+          <option value="FL">FL &mdash; Flood</option>
+          <option value="MA">MA &mdash; Marine</option>
+          <option value="RW">RW &mdash; Required test</option>
+        </select>
+        <select id="fAction">
+          <option value="">All actions</option>
+          <option>NEW</option><option>CON</option><option>EXP</option><option>CAN</option>
+        </select>
+        <input id="fText" placeholder="ETN, UGC, county, VTEC..." size="22">
+        <button class="go" onclick="render()">Filter</button>
+        <button onclick="reset()">Reset</button>
+      </div>
+      <table>
+        <thead><tr><th>Issued (UTC)</th><th>Prod</th><th>Action</th><th>ETN</th>
+          <th>Phenomena</th><th>Counties / UGC</th><th>Expires (UTC)</th><th>VTEC</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Bulletin header types</h3>
+        <p><b>BULLETIN - IMMEDIATE BROADCAST REQUESTED</b><br>Severe thunderstorm, flood, marine and statement products.</p>
+        <p><b>BULLETIN - EAS ACTIVATION REQUESTED</b><br>Tornado and flash flood emergency products.</p>
+        <p><b>BROADCAST EAS REQUESTED</b><br>EAS block with SAME codes, sent to BMH for WXJ75 and KBB58.</p>
+      </div>
+      <div class="card">
+        <h3>Distribution</h3>
+        <p>LOTWPS &rarr; IEMBot &rarr; BMH (NWR), WWA system, local officials, public.</p>
+        <p class="mono" style="font-size:11px;color:#6b7684">10.0.0.117:3000</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bpanel" style="margin-top:14px" id="bulletinPanel">
+    <div class="head">
+      <b id="bTitle">Bulletin text</b>
+      <span class="pill" id="bPill">SELECT</span>
+      <span class="spacer"></span>
+      <span class="mono" id="bPil" style="color:#6b7684"></span>
+      <button onclick="copyBulletin()">Copy text</button>
+    </div>
+    <pre class="bulletin" id="bText">Click an event row above to show its full product text.</pre>
+    <div class="eas" id="bEas" style="display:none"></div>
+  </div>
+
+  <h3 id="tests" style="font-size:14px;margin:22px 0 6px">VTEC Test Suite &mdash; RWT / RMT</h3>
+  <div class="note" style="margin-bottom:8px">
+    Required Weekly Test (RWT) runs on <b>Wednesday and Thursday</b>. Required Monthly Test (RMT)
+    runs on the first Wednesday of the month. Both go out on WXJ75 162.400 and KBB58 162.425.
+  </div>
+  <table>
+    <thead><tr><th>Issued (UTC)</th><th>Product</th><th>Action</th><th>ETN</th>
+      <th>Type</th><th>Stations</th><th>Status</th></tr></thead>
+    <tbody id="testrows"></tbody>
+  </table>
+</div>
+
+<footer>
+  Source: LOTIEM receiving framework. Messages sent from LOTWPS go to BMH, the WWA system,
+  local officials and the public. This page is a workstation display, not a live NWS feed.
+</footer>
+
+<script>
+const EVENTS = [
+  {t:"2026-12-09 23:35", prod:"TOR", cls:"TOR", act:"NEW", etn:"0090", phen:"TO.W",
+   ugc:"INZ001", co:"Lake IN", exp:"2026-12-10 00:30", wmo:"WFUS53 KLOT 092335", awips:"TORLOT",
+   btype:"BULLETIN - EAS ACTIVATION REQUESTED", title:"Tornado Warning",
+   issued:"535 PM CST Wed Dec 9 2026",
+   headline:"The National Weather Service in Chicago has issued a * Tornado Warning for Lake County in northwestern Indiana.",
+   points:["Until 630 PM CST.",
+     "At 535 PM CST, a severe thunderstorm capable of producing a tornado was located over Gary, moving east at 40 mph.",
+     "HAZARD...Tornado.",
+     "SOURCE...Radar indicated rotation.",
+     "IMPACT...Flying debris will be dangerous to those caught without shelter. Mobile homes will be damaged or destroyed.",
+     "This dangerous storm will be near Gary, Merrillville and Hobart around 545 PM CST."],
+   call:"TAKE COVER NOW! Move to a basement or an interior room on the lowest floor of a sturdy building. Avoid windows. If you are outdoors, in a mobile home, or in a vehicle, move to the closest substantial shelter and protect yourself from flying debris.",
+   latlon:"LAT...LON 4148 8721 4136 8734 4152 8760 4162 8742  TIME...MOT...LOC 2335Z 260DEG 35KT 4155 8737  TORNADO...RADAR INDICATED  MAX HAIL SIZE...0.00 IN  MAX WIND GUST...<50 MPH",
+   eas:true, vtec:"/O.NEW.KLOT.TO.W.0090.260209T2335Z-260210T0030Z/"},
+
+  {t:"2026-12-09 23:25", prod:"SVR", cls:"SVR", act:"NEW", etn:"0008", phen:"SV.W",
+   ugc:"INZ001-INZ002", co:"Lake IN, Porter IN", exp:"2026-12-10 00:45", wmo:"WWUS53 KLOT 092325", awips:"SVRLOT",
+   btype:"BULLETIN - IMMEDIATE BROADCAST REQUESTED", title:"Severe Thunderstorm Warning",
+   issued:"525 PM CST Wed Dec 9 2026",
+   headline:"The National Weather Service in Chicago has issued a * Severe Thunderstorm Warning for Lake and Porter Counties in northwestern Indiana.",
+   points:["Until 645 PM CST.",
+     "At 525 PM CST, a severe thunderstorm was located 4 miles west of Valparaiso, moving east at 45 mph.",
+     "HAZARD...60 mph wind gusts and quarter size hail.",
+     "SOURCE...Radar indicated.",
+     "IMPACT...Hail damage to vehicles is expected. Expect wind damage to roofs, siding, and trees.",
+     "This severe thunderstorm will be near Valparaiso, Chesterton and Portage around 535 PM CST."],
+   call:"For your protection move to an interior room on the lowest floor of a building. Torrential rainfall is occurring with this storm, and may lead to flash flooding. Do not drive your vehicle through flooded roadways.",
+   latlon:"LAT...LON 4148 8712 4134 8726 4156 8741 4164 8722  TIME...MOT...LOC 2325Z 260DEG 39KT 4142 8728  HAIL...1.00IN  WIND...60MPH",
+   eas:false, vtec:"/O.NEW.KLOT.SV.W.0008.260209T2325Z-260210T0045Z/"},
+
+  {t:"2026-12-09 23:12", prod:"SVR", cls:"SVR", act:"CON", etn:"0008", phen:"SV.W",
+   ugc:"INZ002", co:"Porter IN", exp:"2026-12-10 00:00", wmo:"WWUS53 KLOT 092312", awips:"SVRLOT",
+   btype:"BULLETIN - IMMEDIATE BROADCAST REQUESTED", title:"Severe Thunderstorm Warning",
+   issued:"512 PM CST Wed Dec 9 2026",
+   headline:"The National Weather Service in Chicago has continued a * Severe Thunderstorm Warning for Porter County in northwestern Indiana.",
+   points:["Until 700 PM CST.",
+     "At 512 PM CST, a severe thunderstorm was located near Portage, moving east at 40 mph.",
+     "HAZARD...60 mph wind gusts.",
+     "SOURCE...Radar indicated.",
+     "IMPACT...Expect damage to roofs, siding, and trees."],
+   call:"For your protection move to an interior room on the lowest floor of a building.",
+   latlon:"LAT...LON 4148 8712 4134 8726 4156 8741 4164 8722  TIME...MOT...LOC 2312Z 260DEG 35KT 4145 8730  HAIL...0.00IN  WIND...60MPH",
+   eas:false, vtec:"/O.CON.KLOT.SV.W.0008.260209T2312Z-260210T0000Z/"},
+
+  {t:"2026-12-09 23:58", prod:"FFW", cls:"FFW", act:"NEW", etn:"0004", phen:"FF.W",
+   ugc:"ILC031-ILC197", co:"Cook IL, Will IL", exp:"2026-12-10 03:45", wmo:"WGUS53 KLOT 092358", awips:"FFWLOT",
+   btype:"BULLETIN - EAS ACTIVATION REQUESTED", title:"Flash Flood Warning",
+   issued:"558 PM CST Wed Dec 9 2026",
+   headline:"The National Weather Service in Chicago has issued a * Flash Flood Warning for Cook and Will Counties in northeastern Illinois.",
+   points:["Until 945 PM CST.",
+     "At 558 PM CST, Doppler radar indicated thunderstorms producing heavy rain across the warned area. Between 2 and 3 inches of rain have fallen.",
+     "HAZARD...Flash flooding caused by thunderstorms.",
+     "SOURCE...Radar.",
+     "IMPACT...Flooding of small creeks and streams, urban areas, highways, streets and underpasses."],
+   call:"Turn around, don't drown when encountering flooded roads. Most flood deaths occur in vehicles. Move to higher ground now.",
+   latlon:"LAT...LON 4182 8790 4130 8786 4141 8810 4195 8805",
+   eas:true, vtec:"/O.NEW.KLOT.FF.W.0004.260209T2358Z-260210T0345Z/"},
+
+  {t:"2026-12-09 23:30", prod:"FLW", cls:"FLW", act:"CAN", etn:"0006", phen:"FL.W",
+   ugc:"ILC091", co:"Kankakee IL", exp:"2026-12-10 00:00", wmo:"WGUS83 KLOT 092330", awips:"FLWLOT",
+   btype:"BULLETIN - IMMEDIATE BROADCAST REQUESTED", title:"Flood Warning",
+   issued:"530 PM CST Wed Dec 9 2026",
+   headline:"The National Weather Service in Chicago has cancelled a * Flood Warning for Kankakee County in northeastern Illinois.",
+   points:["Flood waters have receded below flood stage along the Kankakee River.",
+     "The warning is cancelled. Continue to use caution near high water.",
+     "Please report observed flooding to local emergency services."],
+   call:"Turn around, don't drown. A Flood Warning means flooding is already occurring or will occur soon.",
+   latlon:"LAT...LON 4130 8785 4118 8789 4123 8807 4141 8802",
+   eas:false, vtec:"/O.CAN.KLOT.FL.W.0006.260209T2230Z-260211T1200Z/"},
+
+  {t:"2026-12-09 22:20", prod:"FLW", cls:"FLW", act:"NEW", etn:"0006", phen:"FL.W",
+   ugc:"ILC197-ILC091", co:"Will IL, Kankakee IL", exp:"2026-12-10 12:00", wmo:"WGUS83 KLOT 092220", awips:"FLWLOT",
+   btype:"BULLETIN - IMMEDIATE BROADCAST REQUESTED", title:"Flood Warning (Areal)",
+   issued:"420 PM CST Wed Dec 9 2026",
+   headline:"The National Weather Service in Chicago has issued a * Flood Warning for Will and Kankakee Counties in northeastern Illinois.",
+   points:["Until 1200 PM CST Friday Dec 11 2026.",
+     "At 420 PM CST, flooding was reported across low lying areas and poor drainage spots after 3 to 5 inches of rain since Dec 7.",
+     "This warning replaces the earlier Flood Warning for Will and Kankakee.",
+     "Roads with standing water include Illinois Route 113, Route 17 and parts of Interstate 57."],
+   call:"Do not drive into areas where water covers the road. The depth is not visible and the road may be gone.",
+   latlon:"LAT...LON 4130 8785 4110 8805 4120 8822 4145 8800",
+   eas:false, vtec:"/O.NEW.KLOT.FL.W.0006.260209T2220Z-260211T1200Z/"},
+
+  {t:"2026-12-09 21:58", prod:"SPS", cls:"SPS", act:"NEW", etn:"0011", phen:"SV.A",
+   ugc:"INZ001-INZ002", co:"Lake IN, Porter IN", exp:"2026-12-09 23:00", wmo:"WWUS83 KLOT 092158", awips:"SPSLOT",
+   btype:"BULLETIN - IMMEDIATE BROADCAST REQUESTED", title:"Special Weather Statement",
+   issued:"358 PM CST Wed Dec 9 2026",
+   headline:"Strong thunderstorms will impact portions of Lake and Porter Counties in northwestern Indiana through 500 PM CST.",
+   points:["At 358 PM CST, strong thunderstorms were located 8 miles west of Valparaiso, moving east at 40 mph.",
+     "HAZARD...Wind gusts up to 45 mph and half inch hail.",
+     "IMPACT...Gusty winds could knock down tree limbs and blow around unsecured objects.",
+     "Locations impacted include Gary, Hammond, Valparaiso, Portage and Merrillville."],
+   call:"If outdoors, consider seeking shelter inside a building. Torrential rainfall is also occurring with these storms.",
+   latlon:"", eas:false, vtec:"/O.NEW.KLOT.SV.A.0011.260209T2158Z-260209T2300Z/"},
+
+  {t:"2026-12-09 21:45", prod:"MAW", cls:"MAW", act:"NEW", etn:"0002", phen:"MA.W",
+   ugc:"LMZ743-LMZ744", co:"Illinois and Indiana nearshore waters", exp:"2026-12-09 23:15", wmo:"WHUS73 KLOT 092145", awips:"MAWLOT",
+   btype:"BULLETIN - IMMEDIATE BROADCAST REQUESTED", title:"Small Craft Advisory",
+   issued:"345 PM CST Wed Dec 9 2026",
+   headline:"Small Craft Advisory issued for the Illinois and Indiana nearshore waters of Lake Michigan.",
+   points:["Until 1115 PM CST.",
+     "Southwest winds 20 to 25 kt with gusts to 35 kt. Waves 5 to 8 ft.",
+     "Inexperienced mariners, especially those operating smaller vessels, should avoid navigating in hazardous conditions."],
+   call:"A Small Craft Advisory means that wind speeds of 21 to 33 knots are expected to produce hazardous conditions for small craft.",
+   latlon:"", eas:false, vtec:"/O.NEW.KLOT.MA.W.0002.260209T2145Z-260209T2315Z/"},
+
+  {t:"2026-12-09 11:00", prod:"RWT", cls:"RWT", act:"NEW", etn:"0090", phen:"RW.Y",
+   ugc:"WXJ75-KBB58", co:"NWR stations, Chicago area", exp:"2026-12-09 11:20", wmo:"WOUS43 KLOT 091100", awips:"RWTLOT",
+   btype:"BULLETIN - IMMEDIATE BROADCAST REQUESTED", title:"Required Weekly Test",
+   issued:"500 AM CST Wed Dec 9 2026",
+   headline:"This is a Required Weekly Test of the NOAA Weather Radio warning system for the Chicago/Romeoville area.",
+   points:["Tone alert 1050 Hz for 9 seconds, followed by the test message, then the end of message burst three times.",
+     "Stations: WXJ75 Valparaiso 162.400 MHz, KBB58 Gary 162.425 MHz.",
+     "If you hear this test on a routine day, no action is required. This test is sent on Wednesday and Thursday."],
+   call:"This is only a test. Repeat, this is only a test.",
+   latlon:"", eas:false, vtec:"/O.NEW.KLOT.RW.Y.0090.260209T1100Z-260209T1120Z/"},
+];
+
+const TESTS = [
+  {t:"2026-12-09 11:00", prod:"RWT", act:"NEW", etn:"0090", type:"Required Weekly Test",
+   stn:"WXJ75, KBB58", status:"SENT &mdash; Wednesday"},
+  {t:"2026-12-08 11:00", prod:"RWT", act:"NEW", etn:"0090", type:"Required Weekly Test",
+   stn:"WXJ75, KBB58", status:"SENT &mdash; Thursday"},
+  {t:"2026-12-02 11:00", prod:"RMT", act:"NEW", etn:"0090", type:"Required Monthly Test",
+   stn:"WXJ75, KBB58", status:"SENT &mdash; first Wednesday"},
+  {t:"2026-12-01 11:00", prod:"RWT", act:"NEW", etn:"0090", type:"Required Weekly Test",
+   stn:"WXJ75, KBB58", status:"SENT"},
+];
+
+let selectedIdx = 0;
+
+/* ------------------------------------------------------------- bulletin --- */
+function bulletinText(e){
+  const pad = " ";
+  const lines = [];
+  lines.push("000");
+  lines.push(e.wmo);
+  lines.push(e.awips);
+  lines.push(e.btype);
+  lines.push(e.title);
+  lines.push("National Weather Service Chicago/Romeoville IL");
+  lines.push(e.issued);
+  lines.push("");
+  lines.push(e.headline);
+  lines.push("");
+  e.points.forEach(p => {
+    if (p.startsWith("HAZARD") || p.startsWith("SOURCE") || p.startsWith("IMPACT"))
+      lines.push("  " + p);
+    else lines.push("* " + p);
+  });
+  lines.push("");
+  lines.push("PRECAUTIONARY/PREPAREDNESS ACTIONS...");
+  lines.push("");
+  wrapText(e.call, 76).forEach(l => lines.push(l));
+  lines.push("");
+  lines.push("&&");
+  if (e.latlon) {
+    const parts = e.latlon.split("  ");
+    parts.forEach(p => { wrapText(p, 76).forEach(l => lines.push(l)); });
+  }
+  lines.push("");
+  lines.push("$$");
+  lines.push("");
+  lines.push("LOTWPS / IEMBot distribution: BMH (NWR), WWA, local officials, public.");
+  return lines.join("\n");
+}
+function wrapText(s, n){
+  const out = []; let line = "";
+  s.split(/\s+/).forEach(w => {
+    if ((line + " " + w).trim().length > n){ out.push(line.trim()); line = w; }
+    else line += " " + w;
+  });
+  if (line.trim()) out.push(line.trim());
+  return out;
+}
+function easBlock(e){
+  const county = {
+    "Lake IN":"015089", "Porter IN":"018127", "Lake IN, Porter IN":"015089, 018127",
+    "Cook IL":"017031", "Will IL":"017197", "Will IL, Kankakee IL":"017197, 017091",
+    "Kankakee IL":"017091"
+  }[e.co] || "015089";
+  const kind = e.prod === "TOR" ? "TOR" : e.prod === "FFW" ? "FFW" : e.prod === "SVR" ? "SVR" : "CIV";
+  const hhmm = s => s.slice(11,13) + s.slice(14,16);
+  const fips = county.split(",")[0].trim();
+  const names = e.co;
+  return [
+    "<b>BROADCAST EAS REQUESTED</b>",
+    "ZCZC-WXR-" + kind + "-" + fips + "+" + hhmm(e.exp) + "-" + hhmm(e.t) + "-KLOT/NWS-",
+    "SAME: " + fips + " &mdash; " + names,
+    "Text: " + e.title.toUpperCase() + " for " + names + ". TAKE COVER NOW when this is a tornado warning.",
+    "Transmit on WXJ75 162.400 MHz and KBB58 162.425 MHz, interrupt mode, EOM burst three times.",
+    "Relay stations: BMH master, WWA paging, local EOC."
+  ].join("<br>");
+}
+
+function selectEvent(i, scroll){
+  selectedIdx = i;
+  const e = EVENTS[i];
+  document.getElementById("bTitle").textContent = e.title + " \u2014 " + e.co;
+  document.getElementById("bPill").textContent = e.prod + " " + e.act;
+  document.getElementById("bPill").className = "pill " + e.cls;
+  document.getElementById("bPil").textContent = e.awips + " \u00b7 " + e.vtec;
+  document.getElementById("bText").textContent = bulletinText(e);
+  const eas = document.getElementById("bEas");
+  if (e.eas){ eas.style.display = "block"; eas.innerHTML = easBlock(e); }
+  else {
+    eas.style.display = "block";
+    eas.style.background = "#1a2430"; eas.style.borderTopColor = "#3b4d61";
+    eas.innerHTML = "<b>NO EAS ACTIVATION</b> for this product. " +
+      "The bulletin type is " + e.btype + ". Distribution stays on the text and paging channels.";
+  }
+  if (scroll) document.getElementById("bulletinPanel")
+    .scrollIntoView({behavior:"smooth", block:"nearest"});
+  render();
+}
+
+function render(){
+  const phen = document.getElementById("fPhen").value;
+  const act = document.getElementById("fAction").value;
+  const txt = document.getElementById("fText").value.trim().toUpperCase();
+  const rows = EVENTS.map((e, i) => ({e, i}))
+    .filter(({e}) => (!phen || e.phen.startsWith(phen)) &&
+      (!act || e.act === act) &&
+      (!txt || (e.etn + e.ugc + e.co + e.vtec + e.prod).toUpperCase().includes(txt)));
+  const tb = document.getElementById("rows");
+  tb.innerHTML = rows.map(({e, i}) => {
+    const actCls = ["NEW","CON","EXP","CAN"].includes(e.act) ? e.act : "TEST";
+    return '<tr class="' + (i === selectedIdx ? "sel" : "") + '" data-i="' + i + '">' +
+      '<td class="mono">' + e.t + '</td>' +
+      '<td><span class="pill ' + e.cls + '">' + e.prod + '</span></td>' +
+      '<td><span class="pill ' + actCls + '">' + e.act + '</span></td>' +
+      '<td class="mono">' + e.etn + '</td>' +
+      '<td class="mono">' + e.phen + '</td>' +
+      '<td>' + e.co + '<br><span class="mono" style="color:#6b7684;font-size:11px">' + e.ugc + '</span></td>' +
+      '<td class="mono">' + e.exp + '</td>' +
+      '<td class="mono" style="font-size:11px;color:#0b57a4">' + e.vtec + '</td></tr>';
+  }).join("") || '<tr><td colspan="8" style="color:#6b7684">No events match the filter.</td></tr>';
+
+  [...tb.querySelectorAll("tr[data-i]")].forEach(tr =>
+    tr.addEventListener("click", () => selectEvent(+tr.dataset.i)));
+
+  document.getElementById("testrows").innerHTML = TESTS.map(t =>
+    '<tr><td class="mono">' + t.t + '</td>' +
+    '<td><span class="pill ' + (t.prod === "RMT" ? "RWT" : "RWT") + '">' + t.prod + '</span></td>' +
+    '<td><span class="pill TEST">' + t.act + '</span></td>' +
+    '<td class="mono">' + t.etn + '</td><td>' + t.type + '</td>' +
+    '<td>' + t.stn + '</td><td>' + t.status + '</td></tr>').join("");
+}
+
+function reset(){
+  document.getElementById("fPhen").value = "";
+  document.getElementById("fAction").value = "";
+  document.getElementById("fText").value = "";
+  render();
+}
+function copyBulletin(){
+  const txt = document.getElementById("bText").textContent;
+  navigator.clipboard.writeText(txt).then(
+    () => { document.getElementById("bPil").textContent = "Copied to clipboard"; },
+    () => { document.getElementById("bPil").textContent = "Copy blocked by browser"; });
+}
+
+document.querySelectorAll("nav.tabs a").forEach(a =>
+  a.addEventListener("click", ev => {
+    ev.preventDefault();
+    document.querySelectorAll("nav.tabs a").forEach(x => x.classList.remove("on"));
+    a.classList.add("on");
+  }));
+
+render();
+selectEvent(0, false);   /* start on the Tornado Warning (EAS activation), no scroll */
+</script>
+</body>
+</html>
